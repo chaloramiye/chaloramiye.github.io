@@ -5,6 +5,7 @@
 ### Janta Ka Jawab: late answers and 4–6 answer boards
 - **Late answers:** if the answer timer runs out and gives a strike (or ends a steal), the host can still tap the right answer during the pause before the next player's clock. The timed-out strike is cancelled and the answer scores. Tapping **Stop** on the pause keeps that window open as long as needed.
 - **Board size:** each question now shows 4, 5 or 6 answers on the board, fixed per question so the phone and TV always agree. Only those answers score. Any further answers are listed for the host as "Also said, no points" (and for everyone once the round ends). Your own sets still show every answer.
+- Every board question in Kids, Teens, Youth and Couples now has 7–8 answers, so boards split evenly between 4, 5 and 6 slots and the host always has extra answers to check against. Family and Occasions follow.
 
 ### TV: link a new host
 - While a phone is linked, the TV's top bar shows **Link a new host**. The first tap asks; a second tap within 4 seconds drops that phone and shows a fresh code (and QR square), so another phone can take over. The old phone stays connected to nothing; the game on it is untouched.
