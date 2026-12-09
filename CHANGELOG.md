@@ -28,6 +28,13 @@
 - Saved games from before this update load as 1 deck, descending, with the same caller order and totals.
 - The rule-book page is updated to match.
 
+### My sets for every game
+- **★ My sets** now has tabs: Tick-Tock, Janta Ka Jawab and Party games.
+- **Tick-Tock:** "Write your own round" in the set editor: level, category, hidden answer, clue (refused if it names the answer) and the other answers you will accept. Your rounds mix with picked built-in rounds and show your own valid-answer list in play.
+- **Janta Ka Jawab:** write whole sets: up to 12 questions (single, double or triple points), up to 8 answers each with points, plus an optional tie-breaker and an optional 5-question jackpot round. Your sets appear first in the set list, marked with a star, for every group. "Make your own set" is on the Janta Ka Jawab set list. Without a tie-breaker a level score is a draw; without a jackpot the game ends at the final score.
+- **Party games:** your own cards for Think Alike, Jodi Match, Mind Meter, the clue game and the drawing game, and your own four column names for Name, Place, Animal, Thing. Each game's setup lets you play with built-in cards, yours only, or both.
+- Saved on the device and, inside Claude, to your account. Export/Import backup includes everything.
+
 ### Tick-Tock Defuser
 - New question library:
   - Kids: all 20 sets. The old Kids sets are retired.

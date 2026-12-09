@@ -964,6 +964,39 @@ main>.btns>#btn,main>.btns>#crack,main>.btns>#next{font-size:16px;letter-spacing
 #cs .kcset .cc,#cs .kctrick .cc{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
 #cs .kcset .cc[aria-pressed="true"],#cs .kctrick .cc[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#221a06}
 #cs .kcset .cc[disabled],#cs .kctrick .cc[disabled]{opacity:.35}
+
+/* My sets for every game */
+#my{z-index:62}
+#my .mytabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+#my .mytabs button{flex:1 1 0;min-width:96px;background:rgba(0,0,0,.25);color:var(--mist);border:1px solid rgba(255,255,255,.18);border-radius:999px;font-weight:600}
+#my .mytabs button.on{background:var(--gold);color:#221a06;border-color:var(--gold)}
+#my .myhint{font-size:13px;color:var(--mist);line-height:1.45;margin:4px 0 10px;max-width:62ch}
+#my textarea{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;font-family:var(--body);margin-top:4px;resize:vertical}
+#my .myown{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;margin:14px 0 4px;background:rgba(0,0,0,.18)}
+#my .myown summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px;padding:4px 0}
+#moMsg,#myFhMsg{color:#8fe3a8;font-size:13px}
+#myFhErr{color:#ffb4a8;font-size:13px;margin-left:6px}
+#my .myq{border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px;margin:8px 0;background:rgba(0,0,0,.16)}
+#my .myqh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+#my .myqh b{flex:1 1 auto;color:var(--ivory);font-size:14px}
+#my .myqh select{width:auto;margin:0;padding:6px 8px;font-size:14px}
+#my .myans{display:grid;grid-template-columns:1fr 76px auto;gap:6px;align-items:center;margin-top:6px}
+#my .myans input{margin:0}
+#my .savebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#my .myng{border-top:1px solid rgba(255,255,255,.12);padding-top:4px;margin-top:10px}
+#my .mycols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#my .mycols input{margin:0}
+#my .mysrc.on,.mycards .mysrc.on{background:var(--gold);color:#221a06;border-color:var(--gold)}
+#my .myct{margin-left:auto}
+.mycards{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(0,0,0,.2);font-size:13px;color:var(--mist)}
+.mycards .mysrc{padding:7px 11px;font-size:13px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:var(--ivory);min-width:0;cursor:pointer}
+.mycards .mysrc.ed{margin-left:auto}
+.mycards small{flex-basis:100%;color:var(--mist)}
+#my .mytabs button:focus-visible,.mycards .mysrc:focus-visible,#my .myown summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rbsheet .mycards{background:rgba(255,255,255,.55);border:1px solid rgba(60,40,10,.18);color:#5a4524}
+.rbsheet .mycards .mysrc{background:#fff;color:#1d2b27;border:1px solid rgba(29,43,39,.28)}
+.rbsheet .mycards .mysrc.on{background:#0e3d36;color:#f3dc93;border-color:#0e3d36}
+.rbsheet .mycards small{color:#6b5634}
 </style></head><body>
 <nav id="gnNav"><button id="gnHome" class="sec">&#8249; Games</button></nav>
 <header><span id="setName">Tick-Tock Defuser</span><span id="rcount">Round 0 / 20</span></header>
@@ -2745,7 +2778,7 @@ $('hideAns').addEventListener('click',()=>{ const b=$('ansBox'); b.classList.tog
 $('all').addEventListener('click',()=>{ const L=$('allList'); if(L.style.display==='none'){ L.innerHTML='<b>All rounds — category · answer · clue</b><br>'+ROUNDS.map((r,i)=>`<b>R${i+1}</b> (${r[0]}) ${r[1]} · <b>${r[2]}</b> · ${r[3]}`).join('<br>'); L.style.display='block'; $('all').textContent='Hide list'; } else { L.style.display='none'; $('all').textContent=`All ${TOTAL} rounds`; } });
 let wl=null; async function wake(){ try{ if('wakeLock' in navigator){ wl=await navigator.wakeLock.request('screen'); } }catch(e){} }
 document.addEventListener('click',wake,{once:true});
-function renderValid(){ const cat=ROUNDS[curIdx][1]; const list=VALID[cat]||[]; const complete=list.some(x=>x.startsWith('(Complete')||x.startsWith('(About')||x.startsWith('(Eight')); const items=list.filter(x=>!x.startsWith('('));
+function renderValid(){ const cat=ROUNDS[curIdx][1]; const list=Array.isArray(ROUNDS[curIdx][4])?ROUNDS[curIdx][4]:(VALID[cat]||[]); const complete=list.some(x=>x.startsWith('(Complete')||x.startsWith('(About')||x.startsWith('(Eight')); const items=list.filter(x=>!x.startsWith('('));
   $('validList').innerHTML=`<b>Valid answers \u00b7 ${cat}</b> <span style="color:#888">(${items.length}${complete?', complete list':''})</span><div class="vgrid">`+items.map(x=>'<div>\u2022 '+x+'</div>').join('')+'</div>'+(complete?'<i style="color:#888">'+list.filter(x=>x.startsWith('(')).join(' ')+'</i>':''); }
 $('validBtn').addEventListener('click',()=>{ const L=$('validList'); if(L.style.display==='none'){ renderValid(); L.style.display='block'; $('validBtn').textContent='Hide valid answers'; } else { L.style.display='none'; $('validBtn').textContent='Valid answers'; } });
 $('rulesBtn').addEventListener('click',()=>{ const R=$('rulesBox'); const open=R.style.display!=='none'; R.style.display=open?'none':'block'; $('rulesBtn').textContent=open?'Rules & points':'Hide rules'; });
@@ -2765,7 +2798,7 @@ function buildSel(){ const S=$('setSel'), cur=S.value; S.innerHTML='';
   if(MY.length){ const g=document.createElement('optgroup'); g.label='★ My sets'; MY.forEach(m=>{ const o=document.createElement('option'); o.value='my:'+m.id; o.textContent='★ '+m.name+' ('+m.rounds.length+')'; g.appendChild(o); }); S.appendChild(g); }
   const g2=document.createElement('optgroup'); g2.label='Built-in sets'; Object.keys(SETS).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=SETS[k].name; g2.appendChild(o); }); S.appendChild(g2);
   if(cur && [...S.options].some(o=>o.value===cur)) S.value=cur; }
-function getSet(key){ if(!key) return null; if(key.indexOf('my:')===0){ const m=MY.find(x=>'my:'+x.id===key); return (m&&m.rounds.length)?{name:'★ '+m.name,rounds:m.rounds.map(r=>r.slice(0,4))}:null; } return SETS[key]||null; }
+function getSet(key){ if(!key) return null; if(key.indexOf('my:')===0){ const m=MY.find(x=>'my:'+x.id===key); return (m&&m.rounds.length)?{name:'★ '+m.name,rounds:m.rounds.map(r=>Array.isArray(r[5])?r.slice(0,4).concat([r[5]]):r.slice(0,4))}:null; } return SETS[key]||null; }
 function chooseSet(key){ if(running) return; let T=getSet(key); if(!T){ key=(SETS.no1?'no1':Object.keys(SETS)[0]); T=SETS[key]; }
   ROUNDS=T.rounds; TOTAL=ROUNDS.length; round=0; log=[]; $('log').innerHTML=''; $('allList').style.display='none'; $('all').textContent=`All ${TOTAL} rounds`;
   $('setName').textContent='Tick-Tock Defuser · '+T.name; $('setSel').value=key; lsSet(LASTKEY,key); preview(1); }
@@ -2814,15 +2847,15 @@ $('edSave').addEventListener('click',()=>{ if(!ED.rounds.length){ $('edCount').t
   if($('setSel').value==='my:'+id && !running) chooseSet('my:'+id); });
 let DL=null; try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(x=>{ DL=x; }).catch(()=>{}); }catch(e){}
 function blobSave(name,text){ const blob=new Blob([text],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
-$('myExport').addEventListener('click',()=>{ if(!MY.length){ $('myMsg').textContent='Nothing to export yet.'; return; }
-  const name='TickTock_MySets.json', text=JSON.stringify({app:'tick-tock-defuser',version:1,saved:new Date().toISOString(),sets:MY},null,1);
+$('myExport').addEventListener('click',()=>{ if(!MY.length&&!(typeof myHasExtra==='function'&&myHasExtra())){ $('myMsg').textContent='Nothing to export yet.'; return; }
+  const name='TickTock_MySets.json', text=JSON.stringify({app:'tick-tock-defuser',version:1,saved:new Date().toISOString(),sets:MY,jkj:(typeof FHMY!=='undefined'?FHMY:[]),cards:(typeof NGMY!=='undefined'?NGMY:null)},null,1);
   if(DL){ DL.save({filename:name,data:text}).then(()=>{ $('myMsg').textContent='Backup saved: '+name; }).catch(err=>{ const c=err&&err.code; $('myMsg').textContent = c==='declined'?'Backup not saved (cancelled).': c==='rate_limited'?'Please wait a moment and try again.':'Saving is not available here. Use the offline game file to export.'; }); return; }
   try{ blobSave(name,text); $('myMsg').textContent='Backup file downloaded: '+name; }catch(err){ $('myMsg').textContent='Download was blocked here. Try the offline game file.'; } });
 $('myImport').addEventListener('click',()=>$('impFile').click());
 $('impFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader();
   rd.onload=()=>{ let n=0; try{ const d=JSON.parse(rd.result); const arr=Array.isArray(d)?d:(d&&d.sets)||[];
-      arr.forEach(m=>{ if(m&&Array.isArray(m.rounds)){ const rounds=m.rounds.filter(r=>Array.isArray(r)&&r.length>=4&&DORDER.hasOwnProperty(r[0])).map(r=>r.slice(0,5).map(String)); if(rounds.length){ MY.push({id:newId(),name:String(m.name||'Imported set').slice(0,60),occ:String(m.occ||'').slice(0,80),rounds}); n++; } } });
-      persist(); $('myMsg').textContent=n?`Imported ${n} set(s).`:'No sets found in that file.'; }catch(err){ $('myMsg').textContent='That file could not be read.'; } e.target.value=''; };
+      arr.forEach(m=>{ if(m&&Array.isArray(m.rounds)){ const rounds=m.rounds.filter(r=>Array.isArray(r)&&r.length>=4&&DORDER.hasOwnProperty(r[0])).map(r=>r.slice(0,5).map(String).concat(Array.isArray(r[5])?[r[5].map(String).slice(0,40)]:[])); if(rounds.length){ MY.push({id:newId(),name:String(m.name||'Imported set').slice(0,60),occ:String(m.occ||'').slice(0,80),rounds}); n++; } } });
+      n+=(typeof myImportExtra==='function'?myImportExtra(d):0); persist(); $('myMsg').textContent=n?`Imported ${n} set(s).`:'No sets found in that file.'; }catch(err){ $('myMsg').textContent='That file could not be read.'; } e.target.value=''; };
   rd.readAsText(f); });
 buildSel();
 $('setSel').addEventListener('change',e=>chooseSet(e.target.value));
@@ -5386,6 +5419,249 @@ $('cs').addEventListener('click',e=>{
   else if(a==='kctu'){ kcT.cards.pop(); done(); }
   else if(a==='kctc'){ kcT.cards=[]; done(); }
 },true);
+
+/* ===== My sets for every game (10 Dec 2026): write your own Tick-Tock rounds, your own Janta Ka Jawab sets and your own cards for the party games.
+   Built-in content is never changed. Your own content is stored on this device and, inside Claude, in your account, like My sets already was. ===== */
+const MYFHKEY='ttd_fhmy_v1', MYNGKEY='ttd_ngmy_v1', FH_BASE=FH.length;
+function myFhOk(s){ return !!s&&typeof s.id==='string'&&typeof s.name==='string'&&Array.isArray(s.rounds)&&s.rounds.length>0&&s.rounds.every(r=>Array.isArray(r)&&typeof r[1]==='string'&&Array.isArray(r[2])); }
+let FHMY=[]; try{ const x=JSON.parse(lsGet(MYFHKEY)||'[]'); if(Array.isArray(x)) FHMY=x.filter(myFhOk); }catch(e){}
+let NGMY={lists:{},mode:{}}; try{ const x=JSON.parse(lsGet(MYNGKEY)||'null'); if(x&&typeof x==='object'&&x.lists&&x.mode) NGMY={lists:x.lists,mode:x.mode}; }catch(e){}
+let MYTAB='tt', MYFE=null, MYNGFOCUS='';
+const myHasExtra=()=>FHMY.length>0||Object.keys(NGMY.lists).some(k=>(NGMY.lists[k]||[]).length>0);
+
+/* ---------- Janta Ka Jawab: your sets join the list, first and marked with a star ---------- */
+function myFhEntry(s){ return {name:'★ '+s.name,tag:s.tag||(s.rounds.length+' questions · your own set'),g:'my',my:s.id,rounds:s.rounds,tie:Array.isArray(s.tie)?s.tie:null,jackpot:Array.isArray(s.jackpot)&&s.jackpot.length===5?s.jackpot:[]}; }
+function myFhSync(){ FH.length=FH_BASE; FHMY.forEach(s=>FH.push(myFhEntry(s))); }
+myFhSync();
+// After your sets change, a saved game keeps pointing at the same set (or goes back to the set list if that set was deleted or edited mid-game).
+function myFhApply(change,editedId,quiet){
+  if(!G&&typeof fhLoad==='function'){ try{ fhLoad(); }catch(e){} }
+  const before=FHMY.map(s=>s.id); change(); myFhSync(); lsSet(MYFHKEY,JSON.stringify(FHMY));
+  if(!quiet&&typeof clChanged==='function') clChanged('jkjmy',()=>JSON.stringify(FHMY));
+  if(!G) return;
+  const after=FHMY.map(s=>s.id), map=i=>{ if(i<FH_BASE) return i; const n=after.indexOf(before[i-FH_BASE]); return n<0?-1:FH_BASE+n; };
+  G.played=G.played.map(map).filter(i=>i>=0);
+  const was=G.set, now=map(was);
+  if(now<0||(was>=FH_BASE&&before[was-FH_BASE]===editedId)){ G.set=now<0?0:now; G.qi=0; G.tie=false; G.jp=null; G.back=null; if(G.ph!=='setup'){ G.ph='setup'; fhResetQ(); } }
+  else G.set=now;
+  fhSave();
+}
+const agFh0=agFh;
+agFh=function(g){ const out=agFh0(g).filter(i=>i<FH_BASE), mine=[]; for(let i=FH_BASE;i<FH.length;i++) mine.push(i); return mine.concat(out); };
+fhSeenCount=function(i){ const s=FH[i]; if(!s||!G) return 0; let n=0; s.rounds.forEach(r=>{ if(G.seen.includes(r[3])) n++; }); if(s.tie&&G.seen.includes(s.tie[2])) n++; (s.jackpot||[]).forEach(j=>{ if(G.seen.includes(j[2])) n++; }); return n; };
+const fhFinal0=fhFinalHTML;
+fhFinalHTML=function(){
+  const st=FH[G.set]; if(!st||(st.tie&&st.jackpot&&st.jackpot.length===5)) return fhFinal0();
+  const a=G.teams[0], b=G.teams[1], tie=a.s===b.s, w=a.s>b.s?0:1, jp=st.jackpot&&st.jackpot.length===5;
+  return `<div class="fhmeta"><b>${esc(st.name)}</b> &middot; Final score</div>`+fhTeamsHTML()+
+    (tie?`<div class="fhwin">It&rsquo;s a tie!</div>`+(st.tie?`<div class="fhrow"><button class="pri big" data-a="tie">Play the tie-breaker &#9654;</button></div>`:`<p class="fhsub">This set has no tie-breaker question, so it ends in a draw. You can add one in &#9733; My sets.</p>`)
+        :`<div class="fhwin">${fhN(w)} win!</div><p class="fhsub">${fhWinsHTML()}</p>`+(jp?`<div class="fhrow"><button class="pri big" data-a="jp" data-i="${w}">Jackpot round with ${fhN(w)} &#9654;</button></div><div class="fhrow"><button class="sm ghost" data-a="jp" data-i="${1-w}">Let ${fhN(1-w)} play the jackpot instead</button></div>`:''))+
+    `<div class="fhrow">${fhU.length?'<button class="sm" data-a="undo">&#8630; Undo</button>':''}<button class="sm" data-a="fix">&#9998; Fix scores</button><button class="sm" data-a="sets">&#9776; Back to the sets</button></div>${fhFix?fhFixHTML():''}`;
+};
+const fhSetup0=fhSetupHTML;
+fhSetupHTML=function(){ const h=fhSetup0(), k=h.indexOf('<div class="fhh">Pick a set'); if(k<0) return h; const e=h.indexOf('</div>',k)+6;
+  return h.slice(0,e)+`<div class="fhrow"><button class="sm" data-a="mymake">&#9733; Make your own set${FHMY.length?' ('+FHMY.length+' saved)':''}</button></div>`+h.slice(e); };
+$('fh').addEventListener('click',e=>{ const b=e.target.closest('[data-a="mymake"]'); if(!b) return; e.stopPropagation(); myOpen('fh'); },true);
+
+/* ---------- Party games: your own cards, used instead of or as well as the built-in ones ---------- */
+const MYNG_GAMES=[
+  {k:'alike',arr:NG_ALIKE,what:'Questions everyone answers at the same moment, one per line.',ex:'e.g. Name the birthday star’s favourite sweet.\nName a place they want to visit.'},
+  {k:'match',arr:NG_MATCH,what:'Questions about a person or a couple, one per line.',ex:'e.g. What would the birthday star order at a chaat stall?\nWhat time do they wake up on a Sunday?'},
+  {k:'meter',arr:NG_PAIRS,what:'Two opposite ends of a scale, one pair per line, split with a | bar.',ex:'e.g. They would never | They do it every day\nMild | Extra spicy'},
+  {k:'clue',arr:NG_WORDS,what:'Secret words for the clue game, one per line.',ex:'e.g. Birthday cake\nMasala chai'},
+  {k:'draw',arr:NG_DRAW,what:'Things to draw, one per line.',ex:'e.g. Cutting the birthday cake\nOur first trip together'},
+  {k:'npat',arr:NG_COL,cols:true,what:'Rename the four columns of the Name, Place, Animal, Thing sheet.',ex:''}
+];
+const MYNG_BY={}, MYNG_BUILT={}; MYNG_GAMES.forEach(g=>{ MYNG_BY[g.k]=g; MYNG_BUILT[g.k]=g.arr.map(x=>Array.isArray(x)?x.slice():x); });
+const myNgName=k=>{ const r=(typeof RB!=='undefined'?RB:[]).find(x=>x.play===k); return r?r.n:(NGG[k]&&NGG[k].n)||k; };
+function myNgMine(k){ const L=NGMY.lists[k]; return Array.isArray(L)?L:[]; }
+function myNgApply(k){
+  const g=MYNG_BY[k]; if(!g) return; const B=MYNG_BUILT[k], M=myNgMine(k), mode=NGMY.mode[k]||'built';
+  if(g.cols){ for(let c=0;c<4;c++) g.arr[c]=(mode!=='built'&&M[c])?M[c]:B[c]; return; }
+  let L=mode==='mine'?M:mode==='both'?M.concat(B):B; if(!L.length) L=B;
+  g.arr.length=0; L.forEach(x=>g.arr.push(Array.isArray(x)?x.slice():x));
+  const S=(typeof NGS!=='undefined'&&NGS)?NGS[k]:null;
+  if(S){ if(Array.isArray(S.used)) S.used.length=0; if(typeof S.q==='number'&&S.q>=g.arr.length) S.q=0; if(typeof S.card==='number'&&S.card>=g.arr.length) S.card=0; }
+}
+MYNG_GAMES.forEach(g=>myNgApply(g.k));
+function myNgSave(){ lsSet(MYNGKEY,JSON.stringify(NGMY)); if(typeof clChanged==='function') clChanged('cardsmy',()=>JSON.stringify(NGMY)); }
+function myNgParse(k,text){ const g=MYNG_BY[k], out=[], seen={};
+  String(text||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{
+    if(g.k==='meter'){ const p=line.split('|').map(x=>x.trim()); if(p.length===2&&p[0]&&p[1]){ const key=p.join('|').toLowerCase(); if(!seen[key]){ seen[key]=1; out.push([p[0].slice(0,40),p[1].slice(0,40)]); } } }
+    else { const v=line.slice(0,140), key=v.toLowerCase(); if(!seen[key]){ seen[key]=1; out.push(v); } } });
+  return out.slice(0,200); }
+function myNgBar(k){ const m=NGMY.mode[k]||'built', n=myNgMine(k).filter(Boolean).length, b=(v,t)=>`<button class="mysrc${m===v?' on':''}" data-mysrc="${v}" aria-pressed="${m===v}">${t}</button>`;
+  return `<div class="mycards"><span>${MYNG_BY[k].cols?'Columns':'Cards'}:</span>${b('built','Built-in')}${MYNG_BY[k].cols?b('mine','My columns'):b('mine','Mine only')+b('both','Mine + built-in')}<button class="mysrc ed" data-myedit="1">&#9733; ${n?'Edit my '+(MYNG_BY[k].cols?'columns':'cards ('+n+')'):'Write my own'}</button>${m!=='built'&&!n?'<small>You have not written any yet, so the built-in ones are used.</small>':''}</div>`; }
+const ngDraw0=ngDraw;
+ngDraw=function(){ ngDraw0(); try{ const S=ngCur(); if(!S||S.ph!=='setup'||!MYNG_BY[ngOn]) return; const el=$('rbBody').querySelector('.rbsheet'); if(el) el.insertAdjacentHTML('afterbegin',myNgBar(ngOn)); }catch(e){} };
+$('rb').addEventListener('click',e=>{ const b=e.target.closest('[data-mysrc],[data-myedit]'); if(!b||!MYNG_BY[ngOn]) return; e.stopPropagation(); e.preventDefault();
+  if(b.dataset.myedit){ myOpen('ng',ngOn); return; }
+  NGMY.mode[ngOn]=b.dataset.mysrc; myNgSave(); myNgApply(ngOn); if(typeof ngSave==='function') ngSave(); ngDraw(); },true);
+
+/* ---------- the My sets screen: one tab per game ---------- */
+(function(){
+  const my=$('my'), h2=my.querySelector('h2');
+  h2.insertAdjacentHTML('afterend','<div class="mytabs" id="myTabs" role="tablist" aria-label="Which game"><button role="tab" data-mytab="tt">Tick-Tock</button><button role="tab" data-mytab="fh">Janta Ka Jawab</button><button role="tab" data-mytab="ng">Party games</button></div>');
+  my.insertAdjacentHTML('beforeend','<div id="myFh" style="display:none"></div><div id="myNg" style="display:none"></div>');
+  const add=[...$('myEdit').querySelectorAll('.h')].find(x=>/^Add rounds/.test(x.textContent));
+  add.insertAdjacentHTML('beforebegin',`<details class="myown" id="myOwn"><summary>&#9998; Write your own round</summary>
+    <p class="myhint">Your own category, the hidden answer, a clue, and any other answers you will accept. Good for a quiz about the birthday person.</p>
+    <label>Level<select id="moLvl"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+    <label>Category<input id="moCat" maxlength="60" placeholder="e.g. Things the birthday star can't live without"></label>
+    <label>Hidden answer<input id="moAns" maxlength="40" placeholder="e.g. Masala chai"></label>
+    <label>Clue (it must not say the answer)<input id="moClue" maxlength="120" placeholder="e.g. His first cup every morning, with ginger."></label>
+    <label>Other answers you will accept (one per line, or split with commas)<textarea id="moVal" rows="4" placeholder="e.g. Phone&#10;Gym&#10;Music"></textarea></label>
+    <div class="tools"><button class="ok" id="moAdd">+ Add my round</button><span id="moMsg" role="status"></span></div></details>`);
+})();
+$('myTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-mytab]'); if(!b) return; MYTAB=b.dataset.mytab; MYFE=null; renderMy(); });
+function myTabs(){
+  const t=MYTAB, editing=!!ED||!!MYFE;
+  $('myTabs').style.display=editing?'none':'flex';
+  [...$('myTabs').children].forEach(b=>{ const on=b.dataset.mytab===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
+  $('mySaved').style.display=t==='tt'&&!ED?'block':'none'; $('myEdit').style.display=t==='tt'&&ED?'block':'none';
+  $('myFh').style.display=t==='fh'?'block':'none'; $('myNg').style.display=t==='ng'?'block':'none';
+  if(t==='fh') myFhRender(); if(t==='ng') myNgRender();
+}
+const renderMy0=renderMy;
+renderMy=function(){ renderMy0(); myTabs(); };
+const closeMy0=closeMy;
+closeMy=function(){ closeMy0(); MYFE=null; MYTAB='tt'; MYNGFOCUS='';
+  if($('fh').classList.contains('on')&&G) fhDraw(); if($('rb').classList.contains('on')&&typeof ngCur==='function'&&ngCur()) ngDraw(); };
+$('myClose').addEventListener('click',e=>{ if(MYFE){ e.stopImmediatePropagation(); MYFE=null; renderMy(); } },true);
+function myOpen(tab,focus){ if(running) return; MYTAB=tab; MYNGFOCUS=focus||''; openMy(); if(tab==='ng'&&focus){ const el=$('myNg_'+focus); if(el) el.scrollIntoView({block:'start'}); } }
+
+/* ---------- Tick-Tock: write your own round ---------- */
+function myOwnSplit(t){ return String(t||'').split(/[\n,]/).map(x=>x.trim()).filter(Boolean); }
+$('moAdd').addEventListener('click',()=>{
+  const lvl=$('moLvl').value, cat=$('moCat').value.trim(), ans=$('moAns').value.trim(), clue=$('moClue').value.trim(), msg=$('moMsg');
+  if(!ED){ return; }
+  if(!cat||!ans||!clue){ msg.textContent='Fill in the category, the hidden answer and the clue.'; return; }
+  if(clue.toLowerCase().indexOf(ans.toLowerCase())>=0){ msg.textContent='The clue gives the answer away. Reword the clue.'; return; }
+  const seen={}, valid=[ans].concat(myOwnSplit($('moVal').value)).filter(v=>{ const k=v.toLowerCase(); if(seen[k]) return false; seen[k]=1; return true; }).map(v=>v.slice(0,40)).slice(0,40);
+  const r=[lvl,cat.slice(0,60),ans.slice(0,40),clue.slice(0,120),'Your round',valid], i=ED.rounds.findIndex(x=>rid(x)===rid(r));
+  if(i>=0) ED.rounds[i]=r; else ED.rounds.push(r);
+  ['moCat','moAns','moClue','moVal'].forEach(id=>{ $(id).value=''; });
+  msg.textContent=(i>=0?'Updated':'Added')+': '+cat+' · '+ans+' ('+valid.length+' accepted answers). Save the set when you are done.';
+  renderEdList(); renderPick();
+});
+
+/* ---------- Janta Ka Jawab tab ---------- */
+const MYFE_M=['','Single','Double','Triple'];
+const myBlankQ=(m,n)=>({m:m,q:'',A:Array.from({length:n},()=>['',''])});
+function myFhNew(){ return {id:null,name:'',tag:'',qs:[1,1,1,2,2,3].map(m=>myBlankQ(m,5)),tie:null,jp:null}; }
+function myFhFromSet(s){ const cp=A=>A.map(x=>[x[0],String(x[1])]);
+  return {id:s.id,name:s.name,tag:s.tag||'',qs:s.rounds.map(r=>({m:r[0],q:r[1],A:cp(r[2])})),tie:Array.isArray(s.tie)?{q:s.tie[0],A:cp(s.tie[1])}:null,jp:Array.isArray(s.jackpot)&&s.jackpot.length===5?s.jackpot.map(j=>({q:j[0],A:cp(j[1])})):null}; }
+function myQ(key){ if(key==='t') return MYFE.tie; if(key[0]==='j') return MYFE.jp[+key.slice(1)]; return MYFE.qs[+key]; }
+function myQCard(key,o,title,opts){
+  const rows=o.A.map((a,i)=>`<div class="myans"><input data-ff="a" data-q="${key}" data-i="${i}" maxlength="60" placeholder="Answer ${i+1}" value="${esc(a[0])}" aria-label="${esc(title)}, answer ${i+1}"><input data-ff="p" data-q="${key}" data-i="${i}" type="number" inputmode="numeric" min="0" max="100" placeholder="pts" value="${esc(a[1])}" aria-label="Points for answer ${i+1}"><button class="sec" data-fa="rma" data-q="${key}" data-i="${i}" aria-label="Remove answer ${i+1}" ${o.A.length>1?'':'disabled'}>&#10005;</button></div>`).join('');
+  return `<div class="myq"><div class="myqh"><b>${esc(title)}</b>${opts.mult?`<select data-ff="m" data-q="${key}" aria-label="${esc(title)} points multiplier">${[1,2,3].map(m=>`<option value="${m}"${o.m===m?' selected':''}>${MYFE_M[m]} points</option>`).join('')}</select>`:''}${opts.rm?`<button class="sec" data-fa="rmq" data-q="${key}">Remove</button>`:''}</div>
+    <textarea data-ff="q" data-q="${key}" rows="2" maxlength="160" placeholder="${esc(opts.ph||'e.g. Name something the birthday star cannot start the day without.')}" aria-label="${esc(title)} text">${esc(o.q)}</textarea>
+    ${rows}<div class="tools">${o.A.length<8?`<button class="sec" data-fa="adda" data-q="${key}">+ Answer</button>`:''}<span>${o.A.length} of 8 answers</span></div></div>`;
+}
+function myFhRender(){
+  const el=$('myFh');
+  if(!MYFE){
+    el.innerHTML=`<p class="myhint">Write your own survey questions and the answers you expect, with points for how popular each answer is. Your sets appear first in Janta Ka Jawab, marked with a &#9733;. Example: a birthday set where every question is about you.</p>
+      <div class="tools"><button class="ok" data-fa="new">+ New Janta Ka Jawab set</button><span id="myFhMsg" role="status"></span></div>
+      <div class="h">Your Janta Ka Jawab sets</div>
+      ${FHMY.length?FHMY.map((s,i)=>`<div class="srow"><div class="sinfo"><b>${i+1}. ${esc(s.name)}</b><span>${s.rounds.length} questions${s.tie?' · tie-breaker':''}${s.jackpot&&s.jackpot.length===5?' · jackpot':''}${s.tag?' · '+esc(s.tag):''}</span></div><div class="sbtns"><button class="ok" data-fa="play" data-i="${i}">&#9654; Play</button><button class="sec" data-fa="edit" data-i="${i}">&#9998; Edit</button><button class="sec" data-fa="up" data-i="${i}" ${i?'':'disabled'}>&#9650; Up</button><button class="sec" data-fa="down" data-i="${i}" ${i<FHMY.length-1?'':'disabled'}>&#9660; Down</button><button class="sec" data-fa="dup" data-i="${i}">Copy</button><button class="sec" data-fa="del" data-i="${i}">Delete</button></div></div>`).join(''):'<div class="empty">No Janta Ka Jawab sets of your own yet.</div>'}`;
+    return;
+  }
+  const F=MYFE;
+  el.innerHTML=`<label>Set name<input data-ff="name" maxlength="60" placeholder="e.g. Birthday survey" value="${esc(F.name)}"></label>
+    <label>Short note (optional)<input data-ff="tag" maxlength="80" placeholder="e.g. All about the birthday star" value="${esc(F.tag)}"></label>
+    <p class="myhint"><b>Points</b> are how many people out of 100 you think would give that answer. Higher points mean a more popular answer. They do not need to add up to 100. Answers are sorted by points when you save, and empty rows are skipped.</p>
+    <div class="h">Questions (${F.qs.length})</div>
+    ${F.qs.map((o,i)=>myQCard(String(i),o,'Question '+(i+1),{mult:true,rm:F.qs.length>1})).join('')}
+    <div class="tools">${F.qs.length<12?'<button class="sec" data-fa="addq">+ Add a question</button>':''}<span>Built-in sets use 3 single, 2 double and 1 triple question.</span></div>
+    <div class="h">Tie-breaker (optional)</div>
+    ${F.tie?myQCard('t',F.tie,'Tie-breaker',{rm:false,ph:'One extra question, played only if the scores are level.'})+'<div class="tools"><button class="sec" data-fa="notie">Remove the tie-breaker</button></div>':'<div class="tools"><button class="sec" data-fa="tie">+ Add a tie-breaker question</button><span>Without one, a level score ends in a draw.</span></div>'}
+    <div class="h">Jackpot round (optional)</div>
+    ${F.jp?F.jp.map((o,k)=>myQCard('j'+k,o,'Jackpot question '+(k+1),{rm:false,ph:'A quick question for the jackpot round.'})).join('')+'<div class="tools"><button class="sec" data-fa="nojp">Remove the jackpot round</button></div>':'<div class="tools"><button class="sec" data-fa="jp">+ Add a jackpot round (5 quick questions)</button><span>Without one, the game ends after the final score.</span></div>'}
+    <div class="savebar"><button class="ok" data-fa="save">Save set</button><button class="sec" data-fa="cancel">Cancel</button><span id="myFhErr" role="alert"></span></div>`;
+}
+function myFhClean(o,need){ const q=String(o.q||'').trim().slice(0,160);
+  const A=o.A.map(x=>[String(x[0]||'').trim().slice(0,60),Math.max(0,Math.min(100,Math.round(+x[1]||0)))]).filter(x=>x[0]&&x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,8);
+  if(!q&&!A.length) return null; if(!q) return {err:'has answers but no question'}; if(A.length<need) return {err:'needs at least '+need+' answers with points above 0'}; return {q,A}; }
+function myFhSaveEd(){
+  const F=MYFE, err=m=>{ $('myFhErr').textContent=m; return false; }, qs=[];
+  for(let i=0;i<F.qs.length;i++){ const c=myFhClean(F.qs[i],2); if(!c) continue; if(c.err) return err('Question '+(i+1)+' '+c.err+'.'); qs.push([F.qs[i].m,c.q,c.A]); }
+  if(!qs.length) return err('Write at least one question with two answers.');
+  let tie=null; if(F.tie){ const c=myFhClean(F.tie,2); if(!c||c.err) return err('The tie-breaker '+(c?c.err:'is empty')+'. Fill it in or remove it.'); tie=c; }
+  let jp=[]; if(F.jp){ for(let k=0;k<5;k++){ const c=myFhClean(F.jp[k],2); if(!c||c.err) return err('Jackpot question '+(k+1)+' '+(c?c.err:'is empty')+'. Fill in all five or remove the jackpot round.'); jp.push(c); } }
+  const id=F.id||newId(), stamp='my'+id+'_'+Date.now().toString(36);
+  const set={id,name:(String(F.name).trim()||('My survey set '+(FHMY.length+1))).slice(0,60),tag:String(F.tag).trim().slice(0,80),
+    rounds:qs.map((r,n)=>[r[0],r[1],r[2],stamp+'q'+n]),tie:tie?[tie.q,tie.A,stamp+'t']:null,jackpot:jp.map((j,k)=>[j.q,j.A,stamp+'j'+k])};
+  myFhApply(()=>{ const i=FHMY.findIndex(s=>s.id===id); if(i>=0) FHMY[i]=set; else FHMY.unshift(set); },id);
+  MYFE=null; renderMy(); const m=$('myFhMsg'); if(m) m.textContent='Saved “'+set.name+'”. It is first in the Janta Ka Jawab set list.'; return true;
+}
+$('myFh').addEventListener('input',e=>{ const t=e.target, f=t.dataset.ff; if(!f||!MYFE) return;
+  if(f==='name'||f==='tag'){ MYFE[f]=t.value; return; }
+  const o=myQ(t.dataset.q); if(!o) return;
+  if(f==='q') o.q=t.value; else if(f==='a') o.A[+t.dataset.i][0]=t.value; else if(f==='p') o.A[+t.dataset.i][1]=t.value; });
+$('myFh').addEventListener('change',e=>{ const t=e.target; if(t.dataset.ff==='m'&&MYFE){ const o=myQ(t.dataset.q); if(o) o.m=+t.value||1; } });
+$('myFh').addEventListener('click',e=>{ const b=e.target.closest('[data-fa]'); if(!b||b.disabled) return; const a=b.dataset.fa, i=+b.dataset.i;
+  if(a==='new'){ MYFE=myFhNew(); renderMy(); return; }
+  if(a==='edit'){ MYFE=myFhFromSet(FHMY[i]); renderMy(); return; }
+  if(a==='play'){ const s=FHMY[i]; closeMy(); fhOpen(); if(G&&G.ph!=='setup') fhToSets(); const x=$('fhBody').querySelector('.fhset[data-i="'+(FH_BASE+i)+'"]'); if(x){ x.scrollIntoView({block:'center'}); x.focus(); } return; }
+  if(a==='up'&&i>0){ myFhApply(()=>{ [FHMY[i-1],FHMY[i]]=[FHMY[i],FHMY[i-1]]; }); renderMy(); return; }
+  if(a==='down'&&i<FHMY.length-1){ myFhApply(()=>{ [FHMY[i+1],FHMY[i]]=[FHMY[i],FHMY[i+1]]; }); renderMy(); return; }
+  if(a==='dup'){ const s=JSON.parse(JSON.stringify(FHMY[i])), id=newId(), st='my'+id+'_'+Date.now().toString(36); s.id=id; s.name=(s.name+' (copy)').slice(0,60); s.rounds.forEach((r,n)=>{ r[3]=st+'q'+n; }); if(s.tie) s.tie[2]=st+'t'; (s.jackpot||[]).forEach((j,k)=>{ j[2]=st+'j'+k; }); myFhApply(()=>FHMY.splice(i+1,0,s)); renderMy(); return; }
+  if(a==='del'){ if(b.dataset.sure){ const id=FHMY[i].id; myFhApply(()=>FHMY.splice(i,1),id); renderMy(); } else { b.dataset.sure='1'; b.textContent='Tap again to delete'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent='Delete'; } },3000); } return; }
+  if(!MYFE) return;
+  const key=b.dataset.q;
+  if(a==='save'){ myFhSaveEd(); return; }
+  if(a==='cancel'){ MYFE=null; renderMy(); return; }
+  if(a==='addq'&&MYFE.qs.length<12) MYFE.qs.push(myBlankQ(1,5));
+  else if(a==='rmq'&&MYFE.qs.length>1) MYFE.qs.splice(+key,1);
+  else if(a==='adda'){ const o=myQ(key); if(o&&o.A.length<8) o.A.push(['','']); }
+  else if(a==='rma'){ const o=myQ(key); if(o&&o.A.length>1) o.A.splice(i,1); }
+  else if(a==='tie') MYFE.tie=myBlankQ(1,5);
+  else if(a==='notie') MYFE.tie=null;
+  else if(a==='jp') MYFE.jp=Array.from({length:5},()=>myBlankQ(1,5));
+  else if(a==='nojp') MYFE.jp=null;
+  const y=$('my').scrollTop; myFhRender(); $('my').scrollTop=y;
+});
+
+/* ---------- Party games tab ---------- */
+function myNgRender(){
+  $('myNg').innerHTML=`<p class="myhint">Write your own cards for the party games. In each game's setup you choose whether to play with the built-in cards, yours only, or both mixed together.</p>`+
+    MYNG_GAMES.map(g=>{ const k=g.k, M=myNgMine(k), m=NGMY.mode[k]||'built';
+      const val=g.cols?'':M.map(x=>Array.isArray(x)?x.join(' | '):x).join('\n');
+      const modes=g.cols?[['built','Built-in columns'],['mine','My columns']]:[['built','Built-in'],['mine','Mine only'],['both','Mine + built-in']];
+      return `<div class="myng" id="myNg_${k}"><div class="h">${esc(myNgName(k))}</div><p class="myhint">${esc(g.what)}</p>
+        ${g.cols?`<div class="mycols">${[0,1,2,3].map(c=>`<input data-ng="${k}" data-c="${c}" maxlength="20" placeholder="${esc(MYNG_BUILT[k][c])}" value="${esc(M[c]||'')}" aria-label="Column ${c+1}">`).join('')}</div>`
+          :`<textarea data-ng="${k}" rows="5" placeholder="${esc(g.ex)}" aria-label="${esc(myNgName(k))}: your cards, one per line">${esc(val)}</textarea>`}
+        <div class="tools"><span>Play with:</span>${modes.map(x=>`<button class="sec mysrc${m===x[0]?' on':''}" data-ngm="${x[0]}" data-ng="${k}" aria-pressed="${m===x[0]}">${x[1]}</button>`).join('')}<span class="myct" id="myCt_${k}">${g.cols?'':M.length+' of your own'}</span></div></div>`; }).join('');
+}
+let myNgT=null;
+$('myNg').addEventListener('input',e=>{ const t=e.target, k=t.dataset.ng; if(!k||!MYNG_BY[k]) return;
+  if(MYNG_BY[k].cols){ const L=myNgMine(k).slice(0,4); while(L.length<4) L.push(''); L[+t.dataset.c]=t.value.trim().slice(0,20); NGMY.lists[k]=L; }
+  else { NGMY.lists[k]=myNgParse(k,t.value); const c=$('myCt_'+k); if(c) c.textContent=NGMY.lists[k].length+' of your own'+(k==='meter'&&t.value.trim()&&!NGMY.lists[k].length?' (put a | between the two ends)':''); }
+  clearTimeout(myNgT); myNgT=setTimeout(()=>{ myNgSave(); myNgApply(k); },400); });
+$('myNg').addEventListener('click',e=>{ const b=e.target.closest('[data-ngm]'); if(!b) return; const k=b.dataset.ng; NGMY.mode[k]=b.dataset.ngm; myNgSave(); myNgApply(k);
+  [...b.parentNode.querySelectorAll('[data-ngm]')].forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); });
+
+/* ---------- backups and the Claude copy ---------- */
+function myImportExtra(d){ let n=0; if(!d||typeof d!=='object') return 0;
+  if(Array.isArray(d.jkj)){ const add=d.jkj.filter(myFhOk).map(s=>{ const c=JSON.parse(JSON.stringify(s)), id=newId(), st='my'+id+'_'+Date.now().toString(36); c.id=id; c.name=String(c.name).slice(0,60); c.rounds.forEach((r,i)=>{ r[3]=st+'q'+i; }); if(Array.isArray(c.tie)) c.tie[2]=st+'t'; else c.tie=null; c.jackpot=Array.isArray(c.jackpot)&&c.jackpot.length===5?c.jackpot:[]; c.jackpot.forEach((j,k)=>{ j[2]=st+'j'+k; }); return c; });
+    if(add.length){ myFhApply(()=>{ FHMY=FHMY.concat(add); }); n+=add.length; } }
+  if(d.cards&&typeof d.cards==='object'&&d.cards.lists){ let any=false; MYNG_GAMES.forEach(g=>{ const L=d.cards.lists[g.k]; if(!Array.isArray(L)||!L.length) return; any=true;
+      if(g.cols) NGMY.lists[g.k]=L.slice(0,4).map(x=>String(x||'').slice(0,20)); else NGMY.lists[g.k]=myNgParse(g.k,myNgMine(g.k).concat(L).map(x=>Array.isArray(x)?x.join(' | '):String(x)).join('\n'));
+      if(d.cards.mode&&d.cards.mode[g.k]) NGMY.mode[g.k]=String(d.cards.mode[g.k]); myNgApply(g.k); });
+    if(any){ myNgSave(); n++; } }
+  if(n&&$('my').style.display==='block') myTabs(); return n; }
+function myCloudMerge(name,get,set,ok){ return function merge(c){
+  if(clReady[name]) return; if(name==='jkjmy'&&MYFE){ setTimeout(()=>merge(c),1500); return; }
+  const lt=+lsGet('ttd_'+name+'_t')||0, mine=get(); let x=null; if(c){ try{ x=JSON.parse(c.json); if(!ok(x)) x=null; }catch(e){ x=null; } }
+  clReady[name]=true;
+  if(x&&c.t>lt){ set(x); lsSet('ttd_'+name+'_t',String(c.t)); if($('my').style.display==='block') myTabs(); }
+  else if((lt>0||clDirty[name])&&(!c||c.json!==mine)){ const t=Math.max(lt||Date.now(),(c?c.t:0)+1); lsSet('ttd_'+name+'_t',String(t)); clPush(name,mine,t); }
+  clDirty[name]=false; }; }
+(function myCloud(n){ if(typeof CL==='undefined') return; if(!CL){ if(n<40) setTimeout(()=>myCloud(n+1),1500); return; }
+  clSync('jkjmy',myCloudMerge('jkjmy',()=>JSON.stringify(FHMY),x=>{ myFhApply(()=>{ FHMY=x.filter(myFhOk); },null,true); },x=>Array.isArray(x)));
+  clSync('cardsmy',myCloudMerge('cardsmy',()=>JSON.stringify(NGMY),x=>{ NGMY={lists:x.lists,mode:x.mode}; lsSet(MYNGKEY,JSON.stringify(NGMY)); MYNG_GAMES.forEach(g=>myNgApply(g.k)); },x=>!!x&&typeof x==='object'&&!!x.lists&&!!x.mode));
+})(0);
 
 </script>
 </body></html>
