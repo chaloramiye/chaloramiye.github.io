@@ -4,8 +4,7 @@
 
 ### AI helpers (Claude version only)
 - Only when the game is opened inside Claude, signed in: the AI runs on each host's own Claude plan, so it costs the site nothing. The website at chaloramiye.github.io has no AI and shows none of this.
-- **Janta Ka Jawab:** type what a player said and tap **Match with AI**. It names the board answer it matches (synonyms, typos, Hindi or Gujarati words count) with a **Reveal** button, or says it is not on the board with a **Strike** button. Nothing happens until the host taps.
-- **Voice answers:** tap **Record answer** while the player answers, then **Stop and match**. The microphone is on only between those two taps (and stops itself after 20 seconds, or when the game is closed); what it heard goes to the AI to match. Works in Chrome and the Claude desktop app, for people in the artifact owner's organization; elsewhere the typing box stays.
+- Answer matching and voice answers on the Janta Ka Jawab board were tried and removed: a manual tick on the answer is fewer taps. The board is manual again and the page no longer asks for the microphone.
 - **My sets:** **Draft with AI** turns a short description of the occasion and the people into a full Janta Ka Jawab set (6 questions, tie-breaker, jackpot) in the editor. Nothing is saved until the host checks it and taps **Save**.
 
 ### Janta Ka Jawab: late answers and 4–6 answer boards

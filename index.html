@@ -811,20 +811,9 @@ details.ngrules{margin-top:18px}
 @keyframes uiFan{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 /* Janta Ka Jawab: answers beyond the board's 4, 5 or 6 slots, for the host only; they score nothing */
 #fh .fhextra{margin:10px 0 0;padding:8px 12px;border:1px dashed rgba(217,180,91,.55);border-radius:10px;font-size:14px;line-height:1.4;color:var(--mist)}
-/* AI helpers (Claude version only): match a spoken answer to the board; draft a set in My sets */
-#fh .fhai{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(217,180,91,.45);border-radius:12px;background:rgba(0,0,0,.18)}
-#fh .fhairow{display:flex;gap:8px}
-#fh .fhairow input{flex:1 1 auto;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit}
-#fh .fhaiout{margin-top:8px;font-size:15px;line-height:1.45}
-#fh .fhaiout button{margin-left:6px}
-#fh .fhainote{margin-top:6px;font-size:12px;opacity:.65}
+/* AI draft in My sets (Claude version only) */
 #my .myai{margin:14px 0;padding:12px;border:1px dashed rgba(217,180,91,.6);border-radius:12px}
 #my .myai textarea{width:100%;box-sizing:border-box}
-#fh .fhrec{display:block;width:100%;margin:0 0 8px;padding:12px;border-radius:12px;font-weight:800;font-size:16px}
-#fh .fhrec.on{background:#b6312c;color:#fff;border-color:#b6312c}
-#fh .fhrecdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e5484d;vertical-align:middle;margin-right:4px;animation:fhrecp 1s ease-in-out infinite}
-@keyframes fhrecp{50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){#fh .fhrecdot{animation:none}}
 
 /* ===== Direction A, "Card table" (9 Dec 2026): a greener felt with a fine grain, poker-chip groups, a fanned hand of the
    three main games, a deck of smaller cards, and one dock for scores and the TV. Loaded last, so it wins over older rules. ===== */
@@ -5698,93 +5687,21 @@ function myCloudMerge(name,get,set,ok){ return function merge(c){
   clSync('cardsmy',myCloudMerge('cardsmy',()=>JSON.stringify(NGMY),x=>{ NGMY={lists:x.lists,mode:x.mode}; lsSet(MYNGKEY,JSON.stringify(NGMY)); MYNG_GAMES.forEach(g=>myNgApply(g.k)); },x=>!!x&&typeof x==='object'&&!!x.lists&&!!x.mode));
 })(0);
 
-/* ===== AI helpers, Claude version only. They ask Claude on the viewer's own Claude plan through the page's
-   "sample" capability. On the plain website there is no Claude to ask, so none of this shows.
-   1. Janta Ka Jawab: the host types what a player said; Claude says which board answer it is. The host still taps.
-   2. My sets: describe an occasion; Claude drafts a whole Janta Ka Jawab set into the editor to check and save. ===== */
-let AI=null, aiTxt='', aiRes=null, aiBusy=false, aiBrief='', aiDraftMsg='';
-// Voice: the microphone is on ONLY between the host's two taps on Record (and stops itself after 20 s); whatever is heard then is the answer.
-let DICT=null, aiRecOn=false, aiHeard='', aiPart='', aiRecT=null, aiMicMsg='';
-(async()=>{
-  try{ if(window.claude&&typeof window.claude.use==='function') DICT=await window.claude.use('dictation'); }catch(e){ DICT=null; }
-  if(!DICT) return;
-  DICT.onPartial(({text})=>{ aiPart=String(text||''); const h=$('fhAiHeard'); if(h) h.textContent=(aiHeard+' '+aiPart).trim()||'Listening…'; });
-  DICT.onFinal(({text})=>{ aiHeard=(aiHeard+' '+String(text||'')).trim(); aiPart=''; const h=$('fhAiHeard'); if(h) h.textContent=aiHeard||'Listening…'; });
-  DICT.onState(({state})=>{ if(state!=='listening'&&aiRecOn){ aiRecOn=false; clearTimeout(aiRecT); aiRecDone(); } });
-  if($('fh').classList.contains('on')&&G&&G.ph==='board') fhDraw();
-})();
-function aiRec(){   // called straight from the tap: the browser only lets the microphone start from a tap
-  if(!DICT||!AI||aiBusy) return;
-  if(aiRecOn){ aiRecStop(); return; }
-  aiHeard=''; aiPart=''; aiRes=null; aiMicMsg=''; aiRecOn=true;
-  DICT.start().catch(e=>{ aiRecOn=false; clearTimeout(aiRecT); if(e&&e.code==='not_granted'){ DICT=null; aiMicMsg='Microphone not allowed. Type the answer instead.'; } else aiMicMsg='The microphone did not start. Tap Record again, or type.'; if($('fh').classList.contains('on')) fhDraw(); });
-  clearTimeout(aiRecT); aiRecT=setTimeout(aiRecStop,20000);
-  fhDraw();
-}
-async function aiRecStop(){ if(!aiRecOn||!DICT) return; aiRecOn=false; clearTimeout(aiRecT); try{ await DICT.stop(); }catch(e){} aiRecDone(); }
-function aiRecDone(){
-  const t=(aiHeard+' '+aiPart).trim(); aiPart='';
-  if(t){ aiTxt=t.slice(0,80); aiMatch(); }
-  else { aiMicMsg='Heard nothing. Tap Record and ask the player to answer again.'; if($('fh').classList.contains('on')) fhDraw(); }
-}
+/* ===== AI helper, Claude version only. It asks Claude on the viewer's own Claude plan through the page's
+   "sample" capability. On the plain website there is no Claude to ask, so it does not show.
+   My sets: describe an occasion; Claude drafts a whole Janta Ka Jawab set into the editor to check and save.
+   (Answer matching and voice on the board were tried and removed: a manual tick is fewer taps.) ===== */
+let AI=null, aiBusy=false, aiBrief='', aiDraftMsg='';
 (async()=>{
   try{ if(window.claude&&typeof window.claude.use==='function') AI=await window.claude.use('sample'); }catch(e){ AI=null; }
-  if(!AI) return;
-  if($('fh').classList.contains('on')&&G&&G.ph==='board') fhDraw();
-  if($('my').classList.contains('on')&&MYTAB==='fh'&&!MYFE) renderMy();
+  if(AI&&$('my').classList.contains('on')&&MYTAB==='fh'&&!MYFE) renderMy();
 })();
 function aiErr(e){
   if(e&&e.code==='not_granted'){ AI=null; return 'AI is not available on this account.'; }
   if(e&&e.code==='rate_limited') return 'Too many AI requests. Wait a minute and try again.';
-  return 'The AI did not answer. Try again, or decide yourself.';
+  return 'The AI did not answer. Try again, or write the set yourself.';
 }
 const aiTxtOk=v=>typeof v==='string'&&v.trim().length>0;
-
-// ---- 1. Janta Ka Jawab: match what a player said to a board answer ----
-function aiMatchHTML(){
-  if(!AI||!G||G.ph!=='board'||G.done) return '';
-  const c=fhCur(); let out='';
-  if(aiBusy) out='Checking…';
-  else if(aiRes&&aiRes.id===c.id){
-    const r=aiRes, said='“'+esc(r.said)+'”';
-    if(r.err) out=esc(r.err);
-    else if(r.i>=0&&G.rev[r.i]) out=`${said} is answer ${r.i+1}, <b>${esc(c.A[r.i][0])}</b>, already on the board.`;
-    else if(r.i>=0) out=`${said} = answer ${r.i+1}, <b>${esc(c.A[r.i][0])}</b>${r.why?' · '+esc(r.why):''} <button class="sm grn" data-a="rev" data-i="${r.i}">Reveal answer ${r.i+1}</button>`;
-    else out=`${said} is not on the board${r.off?' (some said it, but it scores nothing)':''}. <button class="sm red" data-a="strike">&#10007; Strike</button>`;
-  }
-  const mic=DICT?`<button class="fhrec${aiRecOn?' on':''}" data-a="airec"${aiBusy?' disabled':''} aria-pressed="${aiRecOn}">${aiRecOn?'&#9632; Stop and match':'&#127908; Record answer'}</button>`:'';
-  if(aiRecOn) out=`<span class="fhrecdot" aria-hidden="true"></span> Listening… <span id="fhAiHeard">${esc((aiHeard+' '+aiPart).trim())}</span>`;
-  else if(aiMicMsg&&!out) out=esc(aiMicMsg);
-  return `<div class="fhai">${mic}<div class="fhairow"><input id="fhAiIn" maxlength="80" placeholder="${DICT?'Or type what they said':'Type what they said'}" aria-label="What the player said" value="${esc(aiTxt)}"><button class="sm" data-a="aimatch"${aiBusy||aiRecOn?' disabled':''}>Match with AI</button></div>${out?`<div class="fhaiout" role="status">${out}</div>`:''}<div class="fhainote">${DICT?'The microphone is on only while recording. ':''}AI suggests; you decide.</div></div>`;
-}
-const aiBoard0=fhBoardHTML;
-fhBoardHTML=function(){ const h=aiBoard0(), a=aiMatchHTML(); return a?h.replace('<div class="fhboard">',a+'<div class="fhboard">'):h; };
-async function aiMatch(){
-  const said=aiTxt.trim(); if(!AI||aiBusy||!said||!G||G.ph!=='board'||G.done) return;
-  const c=fhCur(), id=c.id, n=c.A.length;
-  aiBusy=true; aiRes=null; fhDraw();
-  const prompt=`You are the judge in a family party survey game, like Family Feud.
-Question: "${c.q}"
-Answers on the board:
-${c.A.map((a,i)=>(i+1)+'. '+a[0]).join('\n')}
-Answers people gave that are NOT on the board: ${c.X.length?c.X.map(a=>a[0]).join(', '):'none'}
-A player said: "${said}"
-Which board answer does the player mean? Accept synonyms, plurals, typos, Hindi or Gujarati words for the same thing, and answers that are clearly the same idea. Do not accept a different idea just because it is related.
-Reply with JSON only: {"board": a number from 1 to ${n}, or 0 if it matches none, "offboard": true or false (true if it matches an answer that is not on the board), "why": "at most 8 words"}`;
-  let r;
-  try{ const v=await AI.json(prompt,{modelTier:'quick'}); const b=Math.round(+(v&&v.board)); r={id,said,i:(b>=1&&b<=n)?b-1:-1,off:!!(v&&v.offboard),why:v&&typeof v.why==='string'?v.why.slice(0,80):''}; }
-  catch(e){ r={id,said,err:aiErr(e)}; }
-  aiBusy=false;
-  if(G&&G.ph==='board'&&fhCur().id===id){ aiRes=r; aiTxt=''; }
-  if($('fh').classList.contains('on')) fhDraw();
-  const x=$('fhAiIn'); if(x) try{ x.focus({preventScroll:true}); }catch(e){}
-}
-$('fh').addEventListener('input',e=>{ if(e.target.id==='fhAiIn') aiTxt=e.target.value; });
-$('fh').addEventListener('keydown',e=>{ if(e.target.id==='fhAiIn'&&e.key==='Enter'){ e.preventDefault(); aiMatch(); } });
-$('fh').addEventListener('click',e=>{ if(e.target.closest('[data-a="aimatch"]')) aiMatch(); });
-$('fh').addEventListener('click',e=>{ if(e.target.closest('[data-a="airec"]')) aiRec(); });
-const aiFhClose0=fhClose; fhClose=function(){ if(aiRecOn){ aiRecOn=false; clearTimeout(aiRecT); try{ DICT.stop(); }catch(e){} } aiFhClose0(); };
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&aiRecOn) aiRecStop(); });
 
 // ---- 2. My sets: draft a Janta Ka Jawab set from a short description ----
 function aiDraftHTML(){
