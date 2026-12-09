@@ -807,6 +807,142 @@ details.ngrules{margin-top:18px}
 @keyframes uiFlip{0%{transform:perspective(900px) rotateY(-100deg);opacity:.3}65%{transform:perspective(900px) rotateY(10deg);opacity:1}100%{transform:none}}
 @keyframes uiIn{from{transform:translateY(8px) scale(.98);opacity:.4}to{transform:none;opacity:1}}
 @keyframes uiFan{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== Direction A, "Card table" (9 Dec 2026): a greener felt with a fine grain, poker-chip groups, a fanned hand of the
+   three main games, a deck of smaller cards, and one dock for scores and the TV. Loaded last, so it wins over older rules. ===== */
+:root{--felt:#0d3b37;--felt-deep:#062320;--felt-lift:#17605a}
+#home,#fh,#sc,#rb,#cs,#my,body{background:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px) 0 0/4px 4px,radial-gradient(110% 60% at 50% -8%,var(--felt-lift) 0%,var(--felt) 50%,var(--felt-deep) 100%) var(--felt-deep) fixed}
+
+/* header */
+#home .gnwrap{max-width:1240px}
+#home{overflow-x:hidden}   /* the fanned cards' rotated corners can poke a few pixels past a 320px phone */
+#home .gnmark span{color:var(--gold)}
+#home .gnhead{margin-bottom:18px}
+
+/* who is playing: poker chips */
+#home .agset{display:flex;flex-wrap:wrap;gap:12px 12px;max-width:none}
+#home .agset button{--c:#3a3a3a;position:relative;flex:0 0 auto;min-width:0;width:78px;height:78px;min-height:0;padding:0;border:0;border-radius:50%;
+  color:#fff;font-size:12px;font-weight:800;line-height:1.05;letter-spacing:0;text-transform:none;text-shadow:0 1px 1px rgba(0,0,0,.4);
+  background:radial-gradient(circle,var(--c) 0 50%,transparent 51%),repeating-conic-gradient(var(--c) 0 15deg,#f6eedc 15deg 30deg);
+  box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.3);transition:transform .15s ease,box-shadow .15s ease}
+#home .agset button::before{content:"";position:absolute;inset:11px;border-radius:50%;border:2px dashed rgba(255,255,255,.5);pointer-events:none}
+#home .agset button[aria-checked="true"]{color:#fff;border-color:transparent;transform:translateY(-6px);
+  background:radial-gradient(circle,var(--c) 0 50%,transparent 51%),repeating-conic-gradient(var(--c) 0 15deg,#f6eedc 15deg 30deg);
+  box-shadow:0 0 0 3px var(--gold),0 10px 0 rgba(0,0,0,.35),0 16px 26px rgba(0,0,0,.4)}
+#home .agset [data-ag="k"]{--c:#2f8f6b} #home .agset [data-ag="t"]{--c:#22508a} #home .agset [data-ag="y"]{--c:#7a3fa0} #home .agset [data-ag="c"]{--c:#b8332d}
+#home .agset [data-ag="f"]{--c:#b97a12} #home .agset [data-ag="o"]{--c:#0f7c8a} #home .agset [data-ag="m"]{--c:#33302b}
+#home .aglbl{font-size:22px}
+
+/* the hand: three main games fanned like a hand of cards */
+.tbl{display:block}
+.hand{position:relative;height:440px;max-width:900px;margin:30px auto 6px}
+#home .pc{--rot:0deg;--ty:0px;position:absolute;bottom:0;left:calc(50% - 135px);width:270px;min-width:0;height:380px;padding:22px 22px 20px;border:0;border-radius:20px;
+  display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--ivory);color:var(--ink);font-family:var(--body);letter-spacing:0;text-transform:none;
+  box-shadow:0 0 0 1px var(--gold-deep) inset,0 0 0 7px var(--ivory) inset,0 0 0 8px rgba(169,131,47,.55) inset,0 24px 40px rgba(0,0,0,.45);
+  transform-origin:50% 120%;transform:translateY(var(--ty)) rotate(var(--rot));transition:transform .18s ease}
+#home .pc1{--rot:-8deg;left:calc(50% - 135px - 258px)} #home .pc2{--ty:-26px;z-index:1} #home .pc3{--rot:8deg;left:calc(50% - 135px + 258px)}
+#home .pc .ix{position:absolute;top:16px;left:18px;font-family:var(--display);font-weight:800;font-size:28px;line-height:1;color:var(--suit)}
+#home .pc .ix.r{top:auto;left:auto;bottom:16px;right:18px;transform:rotate(180deg)}
+#home .pc1{--suit:var(--ruby)} #home .pc2{--suit:#14605a} #home .pc3{--suit:#22508a}
+#home .pc .pa{display:grid;place-items:center;width:100%;height:150px;margin:20px 0 6px;color:var(--suit)}
+#home .pc .pa svg{width:104px;height:104px;stroke-width:1.4}
+#home .pc .nm{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.02;letter-spacing:-.01em}
+#home .pc .ds{margin-top:8px;font-size:15px;line-height:1.35;color:#5a5144}
+#home .pc .mt{margin-top:auto;font-size:13px;font-weight:800;color:var(--suit)}
+#home .pc:active{transform:translateY(calc(var(--ty) + 2px)) rotate(var(--rot)) scale(.985)}
+#home .pc:focus-visible,#home .mc:focus-visible,#home .dock button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#home .pc.uitilt:not(:active):not(.dealt){transform:perspective(900px) translateY(calc(var(--ty) - 12px)) rotate(var(--rot)) rotateX(var(--rx)) rotateY(var(--ry));z-index:3;transition:transform .12s ease-out}
+#home .pc.dealt,#home .mc.dealt{animation:gnDeal .24s ease-in forwards}
+
+/* the deck: the other games as smaller cards */
+#home .tblh{margin:30px 2px 14px;font-family:var(--display);font-weight:700;font-size:26px;color:var(--ivory)}
+.deck{display:grid;grid-template-columns:repeat(7,1fr);gap:14px}
+#home .mc{position:relative;aspect-ratio:5/7;min-width:0;width:100%;margin:0;padding:14px 12px 12px;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+  background:var(--ivory);color:var(--ink);font-family:var(--body);letter-spacing:0;text-transform:none;
+  box-shadow:0 0 0 1px var(--gold-deep) inset,0 0 0 5px var(--ivory) inset,0 0 0 6px rgba(169,131,47,.5) inset,0 12px 22px rgba(0,0,0,.35);transition:transform .16s ease}
+#home .mc svg{width:40px;height:40px;margin:4px 0 auto;color:var(--ruby)}
+#home .mc.black svg{color:var(--ink)}
+#home .mc .nm{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.05}
+#home .mc .ds{margin-top:4px;font-size:12.5px;line-height:1.3;color:#5a5144}
+#home .mc:active{transform:translateY(2px) scale(.98)}
+#home .mc.uitilt:not(:active):not(.dealt){transform:perspective(700px) translateY(-6px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .12s ease-out}
+
+/* the dock: scores and the TV */
+.dock{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:max-content;max-width:100%;margin:30px auto 0;padding:8px;border-radius:999px;background:rgba(0,0,0,.32);box-shadow:0 0 0 1px rgba(224,181,82,.35) inset}
+#home .dock button{display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:10px 18px 10px 14px;border:0;border-radius:999px;background:transparent;color:var(--ivory);font-family:var(--body);letter-spacing:0;text-transform:none;text-align:left;box-shadow:none}
+#home .dock button:first-child{background:var(--gold);color:#221a06}
+#home .dock svg{flex:0 0 auto;width:22px;height:22px}
+#home .dock b{display:block;font-size:15px;font-weight:800;line-height:1.1}
+#home .dock small{display:block;font-size:12px;font-weight:600;opacity:.75;line-height:1.2}
+#home .gntv{margin-top:28px}
+#home .uiglint{border-radius:inherit}
+
+/* tablets and small laptops */
+@media (max-width:1099px){
+  .hand{height:380px}
+  #home .pc{width:230px;height:330px;left:calc(50% - 115px);padding:18px}
+  #home .pc1{left:calc(50% - 115px - 212px)} #home .pc3{left:calc(50% - 115px + 212px)}
+  #home .pc .pa{height:110px;margin-top:16px} #home .pc .pa svg{width:80px;height:80px} #home .pc .nm{font-size:25px} #home .pc .ds{font-size:14px}
+  .deck{grid-template-columns:repeat(4,1fr)}
+  #home .mc{aspect-ratio:auto;min-height:170px}
+  #home .mc[data-go="rules"]{grid-column:span 2}
+}
+/* phones */
+@media (max-width:699px){
+  #home .agset{gap:10px 12px;justify-content:flex-start}
+  #home .agset button{width:70px;height:70px;font-size:11px}
+  #home .agset button::before{inset:9px}
+  .hand{height:206px;margin-top:22px}
+  #home .pc{width:108px;height:164px;left:calc(50% - 54px);padding:10px 9px 9px;border-radius:12px;
+    box-shadow:0 0 0 1px var(--gold-deep) inset,0 0 0 5px var(--ivory) inset,0 0 0 6px rgba(169,131,47,.55) inset,0 16px 28px rgba(0,0,0,.45)}
+  #home .pc1{left:calc(50% - 54px - min(117px,30vw));--rot:-5deg} #home .pc2{--ty:-14px} #home .pc3{left:calc(50% - 54px + min(117px,30vw));--rot:5deg}
+  #home .pc .ix{font-size:16px;top:8px;left:9px} #home .pc .ix.r{display:none}
+  #home .pc .pa{height:56px;margin:12px 0 4px} #home .pc .pa svg{width:42px;height:42px}
+  #home .pc .nm{font-size:15px;line-height:1.05} #home .pc .ds{display:none} #home .pc .mt{font-size:10.5px}
+  #home .tblh{font-size:22px;margin-top:24px}
+  .deck{grid-template-columns:repeat(3,1fr);gap:10px}
+  #home .mc{padding:12px 10px 10px;aspect-ratio:5/6;min-height:0} #home .mc .nm{font-size:16px} #home .mc .ds{display:none}
+  #home .mc[data-go="rules"]{grid-column:1/-1;aspect-ratio:auto;min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px}
+  #home .mc[data-go="rules"] svg{margin:0} #home .mc[data-go="rules"] .ds{display:block;margin:0 0 0 auto;text-align:right;max-width:55%}
+  .dock{width:100%;border-radius:18px}
+  #home .dock button{flex:1 1 100%;border-radius:12px}
+}
+@media (prefers-reduced-motion:reduce){ #home .pc,#home .mc,#home .agset button{transition:none} }
+
+/* ===== Game screens in the same language ===== */
+/* Tick-Tock: the hidden answer is a card lying face down; Show answer turns it face up */
+#ansBox{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:64px;max-width:500px;padding:12px 16px;border:0;border-radius:14px;background:var(--ivory);color:var(--ink);
+  box-shadow:0 0 0 1px var(--gold-deep) inset,0 0 0 5px var(--ivory) inset,0 0 0 6px rgba(169,131,47,.55) inset,0 12px 22px rgba(0,0,0,.3)}
+#ansBox .lbl{color:#6b6255;font-weight:700}
+#ansBox b{color:var(--ruby);font-size:22px}
+#ansBox.hidden{color:var(--ivory);background:repeating-linear-gradient(45deg,rgba(244,236,218,.13) 0 2px,transparent 2px 12px),repeating-linear-gradient(-45deg,rgba(244,236,218,.13) 0 2px,transparent 2px 12px),var(--ruby);
+  box-shadow:0 0 0 1px rgba(244,236,218,.5) inset,0 0 0 5px var(--ruby) inset,0 0 0 6px rgba(244,236,218,.35) inset,0 12px 22px rgba(0,0,0,.3)}
+#ansBox.hidden .lbl{color:rgba(244,236,218,.92)}
+#ansBox.hidden b{display:none}
+/* Tick-Tock buttons: start and skip side by side, then the four host tools in a tidy two-by-two */
+main>.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:500px}
+main>.btns>button{width:100%;min-width:0;margin:0}
+main>.btns>button.sec{font-size:14px;padding:12px 10px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid rgba(244,236,218,.28);color:var(--ivory)}
+main>.btns>#skip{border-color:var(--gold);color:var(--gold)}
+/* Points table: each couple's line is a strip of score-pad paper */
+#sc .scrow{padding:6px 6px 6px 8px;border-radius:12px;background:var(--ivory);box-shadow:0 0 0 1px var(--gold-deep) inset,0 0 0 4px var(--ivory) inset,0 0 0 5px rgba(169,131,47,.45) inset}
+#sc .scrow .no{color:#8a7d66}
+#sc .scrow input{background:transparent;border:0;border-bottom:1px dashed rgba(28,26,23,.28);border-radius:0;color:var(--ink);padding:8px 4px}
+#sc .scrow .tot{color:var(--ink)} #sc .scrow .tot.lead{color:var(--ruby)}
+#sc .scrow button.neg{background:transparent;border:1px solid rgba(184,51,45,.55);color:var(--ruby)}
+#sc .scrow button.pos{background:var(--jade);border:1px solid var(--jade);color:#fff}
+@media (prefers-reduced-motion:no-preference){ #ansBox:not(.hidden){animation:uiFlip .45s cubic-bezier(.2,.8,.2,1)} }
+
+/* ===== TV: the same felt grain ===== */
+#tv{background:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.3px) 0 0/5px 5px,radial-gradient(120% 90% at 50% 0%,var(--felt-lift) 0%,var(--felt) 48%,var(--felt-deep) 100%) var(--felt-deep)}
+main>.btns>#btn,main>.btns>#crack,main>.btns>#next{font-size:16px;letter-spacing:.01em;padding:14px 8px;white-space:nowrap}
+/* TV waiting screen: the same fanned hand as the home screen */
+.tvhand{position:relative;width:min(34vw,60vh);height:min(19vw,32vh);margin:auto auto 0}
+.tvhand i{position:absolute;bottom:0;left:50%;width:min(10vw,17vh);height:min(14vw,24vh);margin-left:calc(min(10vw,17vh) / -2);border-radius:min(1.1vw,1.8vh);background:var(--ivory);transform-origin:50% 130%;
+  box-shadow:0 0 0 1px var(--gold-deep) inset,0 0 0 .5vh var(--ivory) inset,0 0 0 .6vh rgba(169,131,47,.55) inset,0 2vh 4vh rgba(0,0,0,.45);
+  font-style:normal;font-family:var(--display);font-weight:800;font-size:min(3vw,5vh);line-height:1;padding:min(1vw,1.6vh);text-align:left;color:var(--ruby)}
+.tvhand i:nth-child(1){transform:translateX(-62%) rotate(-12deg)} .tvhand i:nth-child(2){transform:translateY(-6%);color:#14605a;z-index:1} .tvhand i:nth-child(3){transform:translateX(62%) rotate(12deg);color:#22508a}
+.tvhand+.tvmark{margin-top:2vh}
 </style></head><body>
 <nav id="gnNav"><button id="gnHome" class="sec">&#8249; Games</button></nav>
 <header><span id="setName">Tick-Tock Defuser</span><span id="rcount">Round 0 / 20</span></header>
@@ -828,10 +964,10 @@ details.ngrules{margin-top:18px}
     <button id="btn">START ROUND 1</button>
     <button id="crack" class="ok" style="display:none">CODE CRACKED ✔ +2</button>
     <button id="next" class="sec" style="display:none">NEXT ROUND ▶</button>
-    <button id="skip" class="sec" style="border:1px solid #f5a623;color:#ffd37a">Skip question ⏭</button>
+    <button id="skip" class="sec">Skip question ⏭</button>
     <button id="hideAns" class="sec">Show answer</button>
     <button id="all" class="sec">All 20 rounds</button>
-    <button id="validBtn" class="sec" style="border:1px solid #666">Valid answers</button>
+    <button id="validBtn" class="sec">Valid answers</button>
     <button id="rulesBtn" class="sec">Rules &amp; points</button>
   </div>
 </main>
@@ -874,54 +1010,16 @@ details.ngrules{margin-top:18px}
 <div id="sc" role="dialog" aria-label="Points table"><div class="sctop"><b>Points table</b><button data-a="close">Close</button></div><div id="scBody"></div></div>
 <div id="home" class="on">
  <div class="gnwrap">
-  <div class="gnhead"><div><h1 class="gnmark">ChaloRamiye</h1><p class="gnsub">Pick a card to start a game.</p></div><button class="gnlink gntvtop" data-go="tv">Use this screen as the TV</button><span class="gncloud" id="gnCloud"></span></div>
+  <div class="gnhead"><div><h1 class="gnmark">Chalo<span>Ramiye</span></h1><p class="gnsub">Game night, dealt. Pick a card to play.</p></div><button class="gnlink gntvtop" data-go="tv">Use this screen as the TV</button><span class="gncloud" id="gnCloud"></span></div>
   <div class="ag" id="agRow"><p class="aglbl" id="agLbl">Who is playing?</p><div class="agset" role="radiogroup" aria-labelledby="agLbl"><button role="radio" aria-checked="false" data-ag="k">Kids</button><button role="radio" aria-checked="false" data-ag="t">Teens</button><button role="radio" aria-checked="false" data-ag="y">Youth</button><button role="radio" aria-checked="false" data-ag="c">Couples</button><button role="radio" aria-checked="false" data-ag="f">Family</button><button role="radio" aria-checked="false" data-ag="o">Occasions</button><button role="radio" aria-checked="true" data-ag="m">Mixed</button></div><p class="agnote" id="agNote" aria-live="polite"></p></div>
-  <div class="gndeck">
-   <button class="gncard wide r1" data-go="bomb">
-    <span class="idx" aria-hidden="true">T</span>
-    <span class="art" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="27" cy="39" r="19" fill="currentColor"/><rect x="33" y="13" width="11" height="9" rx="2" transform="rotate(32 38 18)" fill="currentColor"/><path d="M43 13c4-7 11-5 13 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M57 5l1.8 3.9 3.9 1.8-3.9 1.8L57 16.4l-1.8-3.9-3.9-1.8 3.9-1.8z" fill="#d9b45b"/><circle cx="20" cy="32" r="4.5" fill="#f4ecda" opacity=".5"/></svg></span>
-    <span class="nm">Tick-Tock Defuser</span>
-    <span class="ds">Pass the bomb around the room. Name something in the category before the timer runs out, or crack the clue to defuse it.</span>
-    <span class="mt" id="gnBombMeta">75 sets, 1,500 rounds</span>
-    <span class="cta">Play</span>
-   </button>
-   <button class="gnlink" data-go="mysets" id="gnMy">&#9733; My sets</button>
-   <button class="gncard wide r2 j" data-go="jodi">
-    <span class="idx" aria-hidden="true">J</span>
-    <span class="art" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="23" cy="38" r="15" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="41" cy="38" r="15" fill="none" stroke="currentColor" stroke-width="6"/><path d="M32 3l2.4 5.2L39.6 10.6l-5.2 2.4L32 18.2l-2.4-5.2-5.2-2.4 5.2-2.4z" fill="#d9b45b"/></svg></span>
-    <span class="nm">Janta Ka Jawab</span>
-    <span class="ds">Two teams guess the most popular answers. Three strikes and the other side can steal. The winners play for the jackpot.</span>
-    <span class="mt" id="gnJodiMeta">20 mixed sets</span>
-    <span class="cta">Play</span>
-   </button>
-   <button class="gncard wide r1 k" data-go="rules">
-    <span class="idx" aria-hidden="true">R</span>
-    <span class="art" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 16c-7-5-15-6-24-5v38c9-1 17 0 24 5 7-5 15-6 24-5V11c-9-1-17 0-24 5z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M32 16v38" stroke="currentColor" stroke-width="5"/></svg></span>
-    <span class="nm">Rule book</span>
-    <span class="ds">Group games and card games: Two Rooms and a Boom, Mafia, Kachuful, Kaali Teeri and more, with timers and score sheets.</span>
-    <span class="mt" id="gnRbMeta">12 group games</span>
-    <span class="cta">Open</span>
-   </button>
-   <div class="gnmore" role="group" aria-labelledby="gnMoreH"><h2 id="gnMoreH">Screen games</h2><p>The phone deals, keeps score and runs the timer. A linked TV shows the board.</p><div class="row">
-    <button data-ng="roles" class="hero"><b>Role Dealer</b><span>Fair random roles for Mafia, Two Rooms, The Spy and Wink Murder</span></button>
-    <button data-ng="meter"><b>Mind Meter</b><span>Give a clue, find the hidden spot</span></button>
-    <button data-ng="alike"><b>Think Alike</b><span>Write what everyone else writes</span></button>
-    <button data-ng="clue"><b>One Clue</b><span>One-word clues, one guess</span></button>
-    <button data-ng="match"><b>Jodi Match</b><span>Do couples think the same?</span></button>
-    <button data-ng="npat"><b>Name Place Animal Thing</b><span>One letter, four columns</span></button>
-    <button data-ng="draw"><b>Draw and Pass</b><span>Draw, guess, pass, laugh</span></button>
-   </div></div>
-   <button class="gncard small r3 p" data-go="points">
-    <span class="art" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M14 14v36M25 14v36M36 14v36M47 14v36"/><path d="M6 46L56 18"/></g></svg></span>
-    <span class="nm">Points table</span>
-    <span class="mt" id="gnPtsMeta">Couple names and totals</span>
-   </button>
-   <button class="gncard small r2 p" data-go="calls">
-    <span class="art" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><rect x="10" y="14" width="26" height="36" rx="4" transform="rotate(-10 23 32)"/><rect x="28" y="14" width="26" height="36" rx="4" transform="rotate(10 41 32)"/></g></svg></span>
-    <span class="nm">Card scores</span>
-    <span class="mt" id="gnCsMeta">Kachuful, Kaali Teeri and 6 more</span>
-   </button>
+  <div class="tbl">
+   <div class="hand" role="group" aria-label="Main games"><button class="pc pc1" data-go="bomb"><span class="ix" aria-hidden="true">T</span><span class="ix r" aria-hidden="true">T</span><span class="pa"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7"/><path d="M14 8l3-3M17 5l1.5-1.5M19 6h2M18 3V1"/></svg></span><b class="nm">Tick-Tock Defuser</b><span class="ds">Pass the bomb. Name one before it blows.</span><span class="mt" id="gnBombMeta">78 sets</span></button><button class="pc pc2" data-go="jodi"><span class="ix" aria-hidden="true">J</span><span class="ix r" aria-hidden="true">J</span><span class="pa"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M8 4v16"/></svg></span><b class="nm">Janta Ka Jawab</b><span class="ds">Guess what the crowd said. Steal the points.</span><span class="mt" id="gnJodiMeta">40 sets</span></button><button class="pc pc3" data-ng="roles"><span class="ix" aria-hidden="true">R</span><span class="ix r" aria-hidden="true">R</span><span class="pa"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 7h4M8 11h4"/><path d="M16 6l4 1-3 13-5-1"/></svg></span><b class="nm">Role Dealer</b><span class="ds">Fair secret roles for Mafia, Two Rooms, The Spy and Wink Murder.</span><span class="mt">4 games</span></button></div>
+   <h2 class="tblh">More games</h2>
+   <div class="deck"><button class="mc red" data-ng="meter"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.5"/></svg><b class="nm">Mind Meter</b><span class="ds">One clue. Find the hidden spot.</span></button><button class="mc black" data-ng="alike"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2-5 5-5s5 2 5 5M11 20c0-3 2-5 5-5s5 2 5 5"/></svg><b class="nm">Think Alike</b><span class="ds">Write what everyone writes.</span></button><button class="mc red" data-ng="clue"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z"/></svg><b class="nm">One Clue</b><span class="ds">One-word clues, one guess.</span></button><button class="mc red" data-ng="match"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><b class="nm">Jodi Match</b><span class="ds">Do you two think the same?</span></button><button class="mc black" data-ng="npat"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-16h2l4 16M6 14h6"/><path d="M15 20l5-5-2-2-5 5v2z"/></svg><b class="nm">Name Place Animal Thing</b><span class="ds">One letter, four columns.</span></button><button class="mc red" data-ng="draw"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l3-1 12-12-2-2L4 18z"/><path d="M14 6l2 2M16 4l4 4"/></svg><b class="nm">Draw and Pass</b><span class="ds">Draw, guess, pass, laugh.</span></button><button class="mc black" data-go="rules"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v14"/></svg><b class="nm">Rule book</b><span class="ds" id="gnRbMeta">Rules, timers and score sheets</span></button></div>
+   <nav class="dock" aria-label="Scores and TV"><button data-go="points"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16M9 4v16M13 4v16M17 4v16"/><path d="M3 17L19 7"/></svg><span><b>Points table</b><small id="gnPtsMeta">Couple names and totals</small></span></button><button data-go="calls"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="10" height="15" rx="2" transform="rotate(-8 9 12)"/><rect x="10" y="4" width="10" height="15" rx="2" transform="rotate(8 15 11)"/></svg><span><b>Card scores</b><small id="gnCsMeta">Kachuful, Kaali Teeri and 6 more</small></span></button><button id="gnTvJump"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><b>Link a TV</b><small>Show the game on a big screen</small></span></button></nav>
+   <button class="gnlink" data-go="mysets" id="gnMy" hidden>&#9733; My sets</button>
    <div class="gntv" id="gnTv"></div>
+  </div>
   </div>
  </div>
 </div>
@@ -3238,7 +3336,7 @@ function gnAct(go){ if(go==='bomb') gnHide(); else if(go==='jodi') fhOpen(); els
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('[data-go]'); if(!b) return;
   const go=b.dataset.go;
-  if(gnCalm()||!b.classList.contains('gncard')){ gnAct(go); return; }
+  if(gnCalm()||!b.matches('.gncard,.pc,.mc')){ gnAct(go); return; }
   if(b.classList.contains('dealt')) return;
   b.classList.add('dealt'); setTimeout(()=>{ b.classList.remove('dealt'); gnAct(go); },240);   // the card turns over, then the game opens
 });
@@ -4597,7 +4695,7 @@ function tvPointsHTML(d){
   const R=tvRank(d.rows), top=tvTop(R);
   return `<div class="tvlobby tvpts"><div class="tvmark">Points table</div><div class="tvlist" style="--rows:${Math.ceil(R.length/2)||1}">${R.map(r=>`<div class="tvprow${d.any&&r.t===top?' lead':''}"><span class="rk">${d.any?R.findIndex(z=>z.t===r.t)+1:''}</span><span class="nm">${esc(r.n)}</span><span class="pt">${tvPt(r.t)}</span></div>`).join('')}</div></div>`;
 }
-function tvHomeHTML(d){ return `<div class="tvlobby"><div class="tvmark">ChaloRamiye</div><div class="tvsub">The host is picking the next game.</div>${tvStripHTML(d)}</div>`; }
+function tvHomeHTML(d){ return `<div class="tvlobby"><div class="tvhand" aria-hidden="true"><i>T</i><i>J</i><i>R</i></div><div class="tvmark">ChaloRamiye</div><div class="tvsub">The host is picking the next game.</div>${tvStripHTML(d)}</div>`; }
 // ---- Tick-Tock Defuser: the category and the clue for the room, the bomb and its clock ----
 function tvBombHTML(d,m){
   const st=d.st, secs=Math.max(1,+d.secs||30), left=Math.max(0,Math.min(secs,+m.left||0)), live=st==='tick';
@@ -4709,6 +4807,8 @@ function fhTmHTML(){   // one group, so in the Strike row the timer takes half t
 }
 // Janta Ka Jawab: the answers hide again on every new question until the host taps Show answers.
 const ngFhNext0=fhNext; fhNext=function(){ if(G) G.host=false; ngFhNext0(); };
+// Home dock: Link a TV scrolls to the TV box and puts the cursor in the code field.
+$('gnTvJump').addEventListener('click',()=>{ $('gnTv').scrollIntoView({behavior:gnCalm()?'auto':'smooth',block:'start'}); const i=$('tvIn'); if(i) setTimeout(()=>{ try{ i.focus({preventScroll:true}); }catch(e){} },450); });
 
 /* ===== Screen games: Role Dealer and six games run from this phone, with a board on the linked TV.
    They open inside the rule book overlay (#rb), keep their own storage key (gn_ng_v1) and never touch
@@ -5109,7 +5209,7 @@ document.querySelectorAll('#home [data-ng]').forEach(b=>b.addEventListener('clic
 // Home cards and screen-game tiles lean toward the pointer with a soft highlight (laptops and TVs only).
 (function(){
   if(gnCalm()||!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  document.querySelectorAll('#home .gncard,#home .gnmore [data-ng]').forEach(el=>{
+  document.querySelectorAll('#home .pc,#home .mc').forEach(el=>{
     const g=document.createElement('span'); g.className='uiglint'; g.setAttribute('aria-hidden','true'); el.appendChild(g);
     el.addEventListener('pointermove',e=>{
       const r=el.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
