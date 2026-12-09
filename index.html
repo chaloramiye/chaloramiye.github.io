@@ -609,6 +609,29 @@ html:has(#rb.on){overflow:hidden}
 .cssm{margin:0 0 10px}
 .cssm .csbid{color:var(--mist)}
 #cs .cssm .sm{width:36px;padding:6px 0}
+
+/* ===== Laptop and TV screens: use the full width. Home cards side by side, rule list in columns, score sheet players in columns. ===== */
+@media (min-width:900px){ #home .gnhead .gntvtop{margin-left:auto} }
+@media (min-width:1100px){
+  #home .gnwrap{max-width:1440px;padding:28px 40px 48px}
+  #home .agset{max-width:780px}
+  #home .gndeck{grid-template-columns:repeat(3,1fr);gap:22px 22px}
+  #home .gndeck>.gncard.wide{grid-column:auto;align-self:stretch}
+  #home .gndeck>[data-go="bomb"]{grid-column:1;grid-row:1}
+  #home .gndeck>[data-go="jodi"]{grid-column:2;grid-row:1}
+  #home .gndeck>[data-go="rules"]{grid-column:3;grid-row:1}
+  #home .gndeck>#gnMy{grid-column:1;grid-row:2;justify-self:start;margin-top:-8px}
+  #home .gndeck>[data-go="points"]{grid-column:1;grid-row:3}
+  #home .gndeck>[data-go="calls"]{grid-column:2;grid-row:3}
+  #home .gndeck>.gnback{grid-column:3;grid-row:3}
+  #home .gndeck>.gntv{grid-column:1/-1;grid-row:4}
+  #rbBody{max-width:1280px;padding:20px 32px 48px}
+  #rbBody:has(.rbsheet){max-width:960px}
+  .rblist{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  #csBody{max-width:1320px;padding:18px 32px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));column-gap:14px;align-items:start}
+  #csBody>*{grid-column:1/-1}
+  #csBody>.csrow{grid-column:auto}
+}
 </style></head><body>
 <nav id="gnNav"><button id="gnHome" class="sec">&#8249; Games</button></nav>
 <header><span id="setName">Tick-Tock Defuser</span><span id="rcount">Round 0 / 20</span></header>
