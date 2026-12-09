@@ -2,6 +2,13 @@
 
 ## 2026-12-09
 
+### Scores and rules live inside each game
+- The home screen no longer shows **Points table** or **Card scores**; only **Link a TV** stays.
+  - Tick-Tock Defuser: **Points table** and **Rules & points** on its own screen.
+  - Janta Ka Jawab: its own team scoreboard and **How to play**.
+  - Card games: each game's page in the Rule book opens its own score sheet.
+  - Screen games: each has its own scores and a rules panel. Role Dealer and Draw and Pass keep no score, so their panel is just **Rules**.
+
 ### Kachuful score sheet
 - **Setup card before round 1:**
   - Number of decks (1–4; 52, 104, 156 or 208 cards). The most cards per player is worked out as ⌊52 × decks ÷ players⌋.
