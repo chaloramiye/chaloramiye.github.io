@@ -52,4 +52,6 @@
   - Youth: all 20 sets. The old Youth survey sets are retired.
   - Couples: all 20 sets. The 20 old Couples "Mix" survey sets are retired.
   - Family: all 20 sets (school mornings, dinner table, road trips, grandparents, festivals at home, pets, society life, sick days, shopping, photo albums, monsoon, chores, bedtime, the family WhatsApp group, traditions). The old Family survey sets are retired.
+  - Occasions: all 20 sets, Hindu festivals only (Diwali, Holi, Navratri and Dussehra, Ganpati, Rakhi and Bhai Dooj, Janmashtami, Maha Shivratri, Sankranti and Lohri, Pongal, Onam, Ram Navami and Hanuman Jayanti, vrats and Shravan, Chhath, Gudi Padwa and Ugadi, Vishu and Bihu, Rath Yatra, Kumbh Mela, Tulsi Vivah and Kartik, Ganga Dussehra and Dev Deepawali, Thaipusam). The 4 old "Occasions mix" survey sets are retired.
+  - All 120 sets are done: 20 for each of the six groups.
 - Answers are labelled as estimates unless a question names a real survey source.
