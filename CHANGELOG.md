@@ -32,9 +32,9 @@
 - New question library:
   - Kids: all 20 sets. The old Kids sets are retired.
   - Teens: all 20 sets. The old Teens sets are retired.
+  - Youth: all 20 sets. The old Youth sets are retired.
   - Couples: all 20 sets. The old Couples sets are retired; rounds saved in My sets are untouched.
   - Family: all 20 sets. The old Family sets are retired; rounds saved in My sets are untouched.
-  - Youth: all 20 sets. The old Youth sets are retired.
 - Every round was checked against all earlier rounds for repeated categories and answers.
 
 ### Janta Ka Jawab
