@@ -31,7 +31,7 @@
 ### Tick-Tock Defuser
 - New question library:
   - Kids: all 20 sets. The old Kids sets are retired.
-  - Teens: Sets 1–15.
+  - Teens: all 20 sets. The old Teens sets are retired.
 - Every round was checked against all earlier rounds for repeated categories and answers.
 
 ### Janta Ka Jawab
