@@ -2,6 +2,11 @@
 
 ## 2026-12-09
 
+### AI helpers (Claude version only)
+- Only when the game is opened inside Claude, signed in: the AI runs on each host's own Claude plan, so it costs the site nothing. The website at chaloramiye.github.io has no AI and shows none of this.
+- **Janta Ka Jawab:** type what a player said and tap **Match with AI**. It names the board answer it matches (synonyms, typos, Hindi or Gujarati words count) with a **Reveal** button, or says it is not on the board with a **Strike** button. Nothing happens until the host taps.
+- **My sets:** **Draft with AI** turns a short description of the occasion and the people into a full Janta Ka Jawab set (6 questions, tie-breaker, jackpot) in the editor. Nothing is saved until the host checks it and taps **Save**.
+
 ### Janta Ka Jawab: late answers and 4–6 answer boards
 - **Late answers:** if the answer timer runs out and gives a strike (or ends a steal), the host can still tap the right answer during the pause before the next player's clock. The timed-out strike is cancelled and the answer scores. Tapping **Stop** on the pause keeps that window open as long as needed.
 - **Board size:** each question now shows 4, 5 or 6 answers on the board, fixed per question so the phone and TV always agree. Only those answers score. Any further answers are listed for the host as "Also said, no points" (and for everyone once the round ends). Your own sets still show every answer.

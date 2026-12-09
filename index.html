@@ -811,6 +811,15 @@ details.ngrules{margin-top:18px}
 @keyframes uiFan{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 /* Janta Ka Jawab: answers beyond the board's 4, 5 or 6 slots, for the host only; they score nothing */
 #fh .fhextra{margin:10px 0 0;padding:8px 12px;border:1px dashed rgba(217,180,91,.55);border-radius:10px;font-size:14px;line-height:1.4;color:var(--mist)}
+/* AI helpers (Claude version only): match a spoken answer to the board; draft a set in My sets */
+#fh .fhai{margin:0 0 10px;padding:10px 12px;border:1px solid rgba(217,180,91,.45);border-radius:12px;background:rgba(0,0,0,.18)}
+#fh .fhairow{display:flex;gap:8px}
+#fh .fhairow input{flex:1 1 auto;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+#fh .fhaiout{margin-top:8px;font-size:15px;line-height:1.45}
+#fh .fhaiout button{margin-left:6px}
+#fh .fhainote{margin-top:6px;font-size:12px;opacity:.65}
+#my .myai{margin:14px 0;padding:12px;border:1px dashed rgba(217,180,91,.6);border-radius:12px}
+#my .myai textarea{width:100%;box-sizing:border-box}
 
 /* ===== Direction A, "Card table" (9 Dec 2026): a greener felt with a fine grain, poker-chip groups, a fanned hand of the
    three main games, a deck of smaller cards, and one dock for scores and the TV. Loaded last, so it wins over older rules. ===== */
@@ -5683,6 +5692,110 @@ function myCloudMerge(name,get,set,ok){ return function merge(c){
   clSync('jkjmy',myCloudMerge('jkjmy',()=>JSON.stringify(FHMY),x=>{ myFhApply(()=>{ FHMY=x.filter(myFhOk); },null,true); },x=>Array.isArray(x)));
   clSync('cardsmy',myCloudMerge('cardsmy',()=>JSON.stringify(NGMY),x=>{ NGMY={lists:x.lists,mode:x.mode}; lsSet(MYNGKEY,JSON.stringify(NGMY)); MYNG_GAMES.forEach(g=>myNgApply(g.k)); },x=>!!x&&typeof x==='object'&&!!x.lists&&!!x.mode));
 })(0);
+
+/* ===== AI helpers, Claude version only. They ask Claude on the viewer's own Claude plan through the page's
+   "sample" capability. On the plain website there is no Claude to ask, so none of this shows.
+   1. Janta Ka Jawab: the host types what a player said; Claude says which board answer it is. The host still taps.
+   2. My sets: describe an occasion; Claude drafts a whole Janta Ka Jawab set into the editor to check and save. ===== */
+let AI=null, aiTxt='', aiRes=null, aiBusy=false, aiBrief='', aiDraftMsg='';
+(async()=>{
+  try{ if(window.claude&&typeof window.claude.use==='function') AI=await window.claude.use('sample'); }catch(e){ AI=null; }
+  if(!AI) return;
+  if($('fh').classList.contains('on')&&G&&G.ph==='board') fhDraw();
+  if($('my').classList.contains('on')&&MYTAB==='fh'&&!MYFE) renderMy();
+})();
+function aiErr(e){
+  if(e&&e.code==='not_granted'){ AI=null; return 'AI is not available on this account.'; }
+  if(e&&e.code==='rate_limited') return 'Too many AI requests. Wait a minute and try again.';
+  return 'The AI did not answer. Try again, or decide yourself.';
+}
+const aiTxtOk=v=>typeof v==='string'&&v.trim().length>0;
+
+// ---- 1. Janta Ka Jawab: match what a player said to a board answer ----
+function aiMatchHTML(){
+  if(!AI||!G||G.ph!=='board'||G.done) return '';
+  const c=fhCur(); let out='';
+  if(aiBusy) out='Checking…';
+  else if(aiRes&&aiRes.id===c.id){
+    const r=aiRes, said='“'+esc(r.said)+'”';
+    if(r.err) out=esc(r.err);
+    else if(r.i>=0&&G.rev[r.i]) out=`${said} is answer ${r.i+1}, <b>${esc(c.A[r.i][0])}</b>, already on the board.`;
+    else if(r.i>=0) out=`${said} = answer ${r.i+1}, <b>${esc(c.A[r.i][0])}</b>${r.why?' · '+esc(r.why):''} <button class="sm grn" data-a="rev" data-i="${r.i}">Reveal answer ${r.i+1}</button>`;
+    else out=`${said} is not on the board${r.off?' (some said it, but it scores nothing)':''}. <button class="sm red" data-a="strike">&#10007; Strike</button>`;
+  }
+  return `<div class="fhai"><div class="fhairow"><input id="fhAiIn" maxlength="80" placeholder="Type what they said" aria-label="What the player said" value="${esc(aiTxt)}"><button class="sm" data-a="aimatch"${aiBusy?' disabled':''}>Match with AI</button></div>${out?`<div class="fhaiout" role="status">${out}</div>`:''}<div class="fhainote">AI suggests; you decide.</div></div>`;
+}
+const aiBoard0=fhBoardHTML;
+fhBoardHTML=function(){ const h=aiBoard0(), a=aiMatchHTML(); return a?h.replace('<div class="fhboard">',a+'<div class="fhboard">'):h; };
+async function aiMatch(){
+  const said=aiTxt.trim(); if(!AI||aiBusy||!said||!G||G.ph!=='board'||G.done) return;
+  const c=fhCur(), id=c.id, n=c.A.length;
+  aiBusy=true; aiRes=null; fhDraw();
+  const prompt=`You are the judge in a family party survey game, like Family Feud.
+Question: "${c.q}"
+Answers on the board:
+${c.A.map((a,i)=>(i+1)+'. '+a[0]).join('\n')}
+Answers people gave that are NOT on the board: ${c.X.length?c.X.map(a=>a[0]).join(', '):'none'}
+A player said: "${said}"
+Which board answer does the player mean? Accept synonyms, plurals, typos, Hindi or Gujarati words for the same thing, and answers that are clearly the same idea. Do not accept a different idea just because it is related.
+Reply with JSON only: {"board": a number from 1 to ${n}, or 0 if it matches none, "offboard": true or false (true if it matches an answer that is not on the board), "why": "at most 8 words"}`;
+  let r;
+  try{ const v=await AI.json(prompt,{modelTier:'quick'}); const b=Math.round(+(v&&v.board)); r={id,said,i:(b>=1&&b<=n)?b-1:-1,off:!!(v&&v.offboard),why:v&&typeof v.why==='string'?v.why.slice(0,80):''}; }
+  catch(e){ r={id,said,err:aiErr(e)}; }
+  aiBusy=false;
+  if(G&&G.ph==='board'&&fhCur().id===id){ aiRes=r; aiTxt=''; }
+  if($('fh').classList.contains('on')) fhDraw();
+  const x=$('fhAiIn'); if(x) try{ x.focus({preventScroll:true}); }catch(e){}
+}
+$('fh').addEventListener('input',e=>{ if(e.target.id==='fhAiIn') aiTxt=e.target.value; });
+$('fh').addEventListener('keydown',e=>{ if(e.target.id==='fhAiIn'&&e.key==='Enter'){ e.preventDefault(); aiMatch(); } });
+$('fh').addEventListener('click',e=>{ if(e.target.closest('[data-a="aimatch"]')) aiMatch(); });
+
+// ---- 2. My sets: draft a Janta Ka Jawab set from a short description ----
+function aiDraftHTML(){
+  if(!AI) return '';
+  return `<div class="myai"><div class="h">Draft a set with AI</div>
+    <p class="myhint">Describe the occasion and the people. The AI writes 6 questions with answers and points, a tie-breaker and a jackpot round. You check every line before saving.</p>
+    <textarea id="myAiBrief" rows="3" maxlength="600" placeholder="e.g. 40th birthday of the birthday star: loves chai and old songs, always late, best dancer in the family, guests are cousins and school friends." aria-label="Describe the occasion">${esc(aiBrief)}</textarea>
+    <div class="tools"><button class="ok" data-ai="draft"${aiBusy?' disabled':''}>${aiBusy?'Drafting… about 30 seconds':'Draft with AI'}</button><span role="status">${esc(aiDraftMsg)}</span></div></div>`;
+}
+const aiFhRender0=myFhRender;
+myFhRender=function(){ aiFhRender0(); if(!MYFE&&AI){ const t=$('myFh').querySelector('.tools'); if(t) t.insertAdjacentHTML('afterend',aiDraftHTML()); } };
+function aiQ(o,need,mult){
+  if(!o||!aiTxtOk(o.q)||!Array.isArray(o.answers)) return null;
+  const A=o.answers.filter(a=>Array.isArray(a)&&aiTxtOk(a[0])).slice(0,8).map(a=>[String(a[0]).trim().slice(0,60),String(Math.max(1,Math.min(100,Math.round(+a[1]||1))))]);
+  if(A.length<need) return null;
+  return {m:mult?([1,2,3].indexOf(+o.m)>=0?+o.m:1):1,q:String(o.q).trim().slice(0,160),A};
+}
+async function aiDraft(){
+  const brief=aiBrief.trim();
+  if(!AI||aiBusy) return;
+  if(brief.length<10){ aiDraftMsg='Write a sentence or two about the occasion first.'; renderMy(); return; }
+  aiBusy=true; aiDraftMsg=''; renderMy();
+  const prompt=`Write one set for a family-friendly party survey game (like Family Feud), played at an Indian get-together.
+The occasion and people, as the host describes them: """${brief}"""
+Rules:
+- 6 questions: the first 3 single points (m=1), the next 2 double (m=2), the last 1 triple (m=3).
+- Make most questions about the occasion and the people described, so guests who know them can guess well. A few general questions on the theme are fine.
+- Each question starts with "Name" and ends with a full stop or question mark, under 120 characters.
+- Each question has 7 answers people would really give, most popular first, with points (whole numbers) that add up to between 85 and 100.
+- One tie-breaker question with 5 answers, and a jackpot round of 5 quick questions with 5 answers each, same points rules.
+- Answers under 40 characters. Warm and fun: nothing embarrassing, unkind, about alcohol, gambling or money games.
+Reply with JSON only:
+{"name":"set name, under 40 characters","tag":"one short line","questions":[{"m":1,"q":"...","answers":[["answer",30],["answer",22]]}],"tie":{"q":"...","answers":[["answer",40]]},"jackpot":[{"q":"...","answers":[["answer",40]]}]}`;
+  try{
+    const v=await AI.json(prompt,{modelTier:'default'});
+    const qs=(Array.isArray(v&&v.questions)?v.questions:[]).slice(0,12).map(o=>aiQ(o,2,true)).filter(Boolean);
+    if(!qs.length) throw {code:'bad'};
+    const tie=aiQ(v.tie,2,false), jp=Array.isArray(v.jackpot)?v.jackpot.slice(0,5).map(o=>aiQ(o,2,false)):[];
+    MYFE={id:null,name:aiTxtOk(v.name)?v.name.trim().slice(0,60):'AI draft',tag:aiTxtOk(v.tag)?v.tag.trim().slice(0,80):'',qs,tie,jp:jp.length===5&&jp.every(Boolean)?jp:null};
+    aiDraftMsg='';
+  }catch(e){ aiDraftMsg=e&&e.code==='bad'?'The draft came back incomplete. Try again.':aiErr(e); }
+  aiBusy=false; renderMy();
+  if(MYFE){ const m=$('myFhErr'); if(m) m.textContent='AI draft: read every question and answer, fix anything wrong, then Save.'; $('my').scrollTop=0; }
+}
+$('myFh').addEventListener('input',e=>{ if(e.target.id==='myAiBrief') aiBrief=e.target.value; });
+$('myFh').addEventListener('click',e=>{ if(e.target.closest('[data-ai="draft"]')) aiDraft(); });
 
 </script>
 </body></html>
