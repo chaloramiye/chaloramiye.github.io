@@ -761,6 +761,11 @@ details.ngrules{margin-top:18px}
 .ngdots{display:flex;flex-wrap:wrap;gap:.8vw;justify-content:center;max-width:70vw}
 .ngdots i{width:max(12px,1.4vw);height:max(12px,1.4vw);border-radius:50%;background:rgba(255,255,255,.18)}
 .ngdots i.on{background:var(--jade)} .ngdots i.now{background:var(--gold)}
+
+/* Janta Ka Jawab: the pause before the next clock, and the steal button beside the steal timer */
+.fhwait{font-size:15px;font-weight:700;color:var(--mist)}
+.fhwait b{font-family:var(--display);font-size:30px;color:var(--gold);margin-left:4px;font-variant-numeric:tabular-nums}
+.fhsteal>button:not(.sm){flex:1 1 0;min-width:0}
 </style></head><body>
 <nav id="gnNav"><button id="gnHome" class="sec">&#8249; Games</button></nav>
 <header><span id="setName">Tick-Tock Defuser</span><span id="rcount">Round 0 / 20</span></header>
@@ -2671,7 +2676,7 @@ const FH_NOTE='The points are estimates of how popular each answer is. No real s
 const FH_RULES='<ol>'+
  '<li><b>Teams (6&ndash;8 couples).</b> Easiest: Husbands vs Wives, 6 to 8 on each side. Or make two teams of 3 or 4 couples and let each couple answer together as one player. Number the players on each team 1, 2, 3 &hellip; and set that count on this screen. The host keeps the phone and reads every question aloud.</li>'+
   '<li><b>Face-off.</b> A new player from each team comes up for every question (the screen says which number), so everyone gets a face-off. Tap the answers they give. The team with the higher answer plays the question: tap that team.</li>'+
- '<li><b>Play.</b> The playing team answers down the line, one player at a time, with no help. The screen shows whose turn it is. Tap an answer to reveal it; its points go into the bank. A wrong answer is a strike (&#10007;). The host can start an answer timer for each contestant; when it runs out, that is a strike too.</li>'+
+ '<li><b>Play.</b> The playing team answers down the line, one player at a time, with no help. The screen shows whose turn it is. Tap an answer to reveal it; its points go into the bank. A wrong answer is a strike (&#10007;). The host starts the answer timer once. Each player gets the answer time (10 seconds unless changed in setup), then a 5-second pause, then the next player’s clock starts by itself. Running out of time is a strike. After three strikes, the other team gets a 10-second pause, then 30 seconds together to agree on one steal answer; if the time runs out, the steal fails.</li>'+
  '<li><b>Steal.</b> After 3 strikes the other team talks it over and gives ONE answer. On the board: they take the whole bank. Not on the board: the first team keeps it.</li>'+
  '<li><b>Points.</b> Questions 1&ndash;3 are single. Questions 4&ndash;5 are double (&times;2). Question 6 is triple (&times;3). Most points after 6 questions wins. A tie is settled by one sudden-death question.</li>'+
  '<li><b>Jackpot.</b> The winning team picks two players. Player 2 leaves the room. Player 1 gets 30 seconds for 5 quick questions. Then Player 2 gets 35 seconds for the same 5 and may not repeat Player 1&rsquo;s answers. Together they need 150 points. The host can change the times and the target.</li>'+
@@ -2691,10 +2696,11 @@ function fhResetQ(){ G.ctl=-1; G.turn=0; G.strikes=0; G.steal=false; G.rev=fhCur
 function fhStopTimer(){ if(fhT){ clearInterval(fhT); fhT=null; } }
 // Answer timer: the host starts it for each contestant; when it runs out, the team gets a strike by itself.
 function fhAnsLeft(){ return G&&G.tEnd?Math.max(0,Math.ceil((G.tEnd-Date.now())/1000)):0; }
-function fhAnsStop(){ if(fhAT){ clearInterval(fhAT); fhAT=null; } if(G) G.tEnd=0; }
-function fhAnsStart(){ if(G.ph!=='board'||G.done) return; fhAnsStop(); G.tEnd=Date.now()+G.at*1000; fhAT=setInterval(fhAnsTick,200); fhSave(); fhDraw(); }
+function fhAnsStop(){ if(fhAT){ clearInterval(fhAT); fhAT=null; } if(G){ G.tEnd=0; G.wEnd=0; } }
+function fhAnsStart(){ if(G.ph!=='board'||G.done) return; fhAnsStop(); G.tEnd=Date.now()+(G.steal?30:G.at)*1000; fhAT=setInterval(fhAnsTick,200); fhSave(); fhDraw(); }
 function fhAnsTick(){
-  if(!G||!G.tEnd||G.ph!=='board'||G.done){ fhAnsStop(); return; }
+  if(!G||(!G.tEnd&&!G.wEnd)||G.ph!=='board'||G.done){ fhAnsStop(); return; }
+  if(G.wEnd){ const w=$('fhWait'), l=Math.max(0,Math.ceil((G.wEnd-Date.now())/1000)); if(w) w.textContent=String(l); if(l>0) return; G.wEnd=0; fhAnsStart(); return; }   // the pause between turns is over: the next clock starts by itself
   const left=fhAnsLeft(), el=$('fhAns');
   if(el&&el.textContent!==String(left)){ el.textContent=String(left); if(left>0&&left<=3) fhSnd('tick'); }
   if(left>0) return;
@@ -2703,8 +2709,8 @@ function fhAnsTick(){
   else fhStrike(true);
 }
 // A jackpot clock cannot survive closing the game or reloading the page: that player's turn starts again.
-function fhNorm(){ fhStopTimer(); fhAnsStop(); const J=G.jp; if(J&&J.st==='run'){ J.st='ready'; J.picks[J.p]=fhFive(null); J.shown[J.p]=fhFive(false); J.queue=[0,1,2,3,4]; G.msg=''; } }
-function fhSave(){ fhTouched=true; lsSet(FHKEY,JSON.stringify(G)); if(typeof clChanged==='function') clChanged('jodi',()=>JSON.stringify(G)); if(typeof tvSend==='function') tvSend(); }
+function fhNorm(){ fhStopTimer(); fhAnsStop(); G.auto=false; const J=G.jp; if(J&&J.st==='run'){ J.st='ready'; J.picks[J.p]=fhFive(null); J.shown[J.p]=fhFive(false); J.queue=[0,1,2,3,4]; G.msg=''; } }
+function fhSave(){ fhArmAuto(); fhTouched=true; lsSet(FHKEY,JSON.stringify(G)); if(typeof clChanged==='function') clChanged('jodi',()=>JSON.stringify(G)); if(typeof tvSend==='function') tvSend(); }
 function fhLoad(){
   let g=null; try{ g=JSON.parse(lsGet(FHKEY)||'null'); }catch(e){ g=null; }
   const ok=g&&g.v===1&&FH[g.set]&&Array.isArray(g.teams)&&g.teams.length===2&&g.teams.every(t=>t&&typeof t.n==='string'&&typeof t.s==='number')&&Array.isArray(g.rev)&&Array.isArray(g.played)&&Array.isArray(g.jpSecs)&&g.jpSecs.length===2;
@@ -2715,6 +2721,7 @@ function fhLoad(){
     G.dv=FH_DV; G.played=[]; G.ph='setup'; G.back=null; G.jp=null; G.tie=false; G.qi=0; G.set=0;
   }
   G.teams.forEach(t=>{ if(typeof t.w!=='number') t.w=0; });
+  G.tEnd=0; G.wEnd=0; G.auto=false;   // a reloaded page has no clock running: the host starts it again
   if(!Array.isArray(G.np)||G.np.length!==2||!G.np.every(x=>x>=2&&x<=12)) G.np=[7,7];
   if(!(G.at>=5&&G.at<=60)) G.at=10;
   if(!(G.qi>=0&&G.qi<FH[G.set].rounds.length)) G.qi=0;
@@ -2728,7 +2735,7 @@ function fhLoad(){
 function fhPush(){ fhU.push(JSON.stringify(G)); if(fhU.length>40) fhU.shift(); }
 function fhUndo(){
   if(!fhU.length) return;
-  fhStopTimer(); if(fhAT){ clearInterval(fhAT); fhAT=null; } G=JSON.parse(fhU.pop()); G.tEnd=0;
+  fhStopTimer(); if(fhAT){ clearInterval(fhAT); fhAT=null; } G=JSON.parse(fhU.pop()); G.tEnd=0; G.wEnd=0;
   const J=G.jp;
   if(J&&J.st==='run'){ if(J.endAt>Date.now()) fhT=setInterval(fhTick,200); else { fhJpEnd(true); return; } }
   fhSave(); fhDraw();
@@ -2853,12 +2860,12 @@ function fhBoardHTML(){
   let act;
   if(G.done) act=`<div class="fhrow">${G.rev.every(x=>x)?'':'<button data-a="all">Show the other answers</button>'}<button class="pri big" data-a="next">${G.tie||last?'See the final score &#9654;':'Next question &#9654;'}</button></div>`;
   else if(G.tie) act=`<div class="fhrow"><button class="grn big" data-a="award" data-i="0">${fhN(0)} win</button><button class="grn big" data-a="award" data-i="1">${fhN(1)} win</button></div><div class="fhrow"><button class="red" data-a="strike">&#10007; Not on the board</button></div>`;
-  else if(G.steal) act=`<div class="fhrow"><button class="red big" data-a="strike">&#10007; Steal failed</button></div><p class="fhsub">If ${fhN(1-G.ctl)} name an answer on the board, tap that answer instead.</p>`;
+  else if(G.steal) act=`<div class="fhrow fhtm fhsteal"><button class="red big" data-a="strike">&#10007; Steal failed</button>${fhTmHTML()}</div><p class="fhsub">If ${fhN(1-G.ctl)} name an answer on the board, tap that answer instead.</p>`;
   else if(G.ctl<0) act=`<div class="fhrow"><button class="grn big" data-a="ctl" data-i="0">${fhN(0)} play</button><button class="grn big" data-a="ctl" data-i="1">${fhN(1)} play</button></div><div class="fhrow"><button class="red" data-a="strike">&#10007; Not on the board</button></div>`;
   else act=`<div class="fhrow"><button class="red big" data-a="strike">&#10007; Strike (${G.strikes} of 3)</button></div>`;
   const msg=G.msg||(G.done?'':G.tie?fhFaceMsg()+' Tap the answers given, then the team with the HIGHER answer.':G.ctl<0?fhFaceMsg()+' Tap the answers given, then the team that plays.':'');
   const turn=(!G.done&&!G.tie&&G.ctl>=0)?`<div class="fhturn">${G.steal?`Steal: <b>${fhN(1-G.ctl)}</b> talk it over, then give one answer.`:`Now answering: <b>${fhN(G.ctl)} &middot; Player ${G.turn+1}</b> of ${G.np[G.ctl]}`}</div>`:'';
-  const tm=G.done?'':(G.tEnd?`<div class="fhrow fhtm"><span class="fhanst" id="fhAns">${fhAnsLeft()}</span><button class="sm" data-a="atstop">Stop the timer</button></div>`:`<div class="fhrow fhtm"><button data-a="atstart">Start the ${G.at}-second answer timer</button></div>`);
+  const tm=(G.done||G.steal)?'':`<div class="fhrow fhtm">${fhTmHTML()}</div>`;
   const manual=(!G.done&&!G.tie&&G.bank>0)?`<div class="fhrow"><button class="sm ghost" data-a="award" data-i="0">Give the bank to ${fhN(0)}</button><button class="sm ghost" data-a="award" data-i="1">Give the bank to ${fhN(1)}</button></div>`:'';
   const tools=`<div class="fhrow">${fhU.length?'<button class="sm" data-a="undo">&#8630; Undo</button>':''}<button class="sm" data-a="fix">&#9998; Fix scores</button><button class="sm" data-a="host">${G.host?'Hide answers (TV)':'Show answers (host)'}</button>${G.done?'':`<button class="sm" data-a="next">${fhArm==='next'?'Tap again to skip':'Skip &#9197;'}</button>`}</div>`;
   return head+fhTeamsHTML()+`<div class="fhq">${esc(c.q)}</div><div class="fhmsg" aria-live="polite">${esc(msg)}</div>${turn}${tm}<div class="fhboard">${board}</div><div class="fhbank"><span>Bank <b>${G.bank}</b></span>${G.tie?'':strikes}</div>${act}${manual}${tools}${fhFix?fhFixHTML():''}`;
@@ -2958,8 +2965,8 @@ $('fh').addEventListener('click',e=>{
     case 'names': G.teams[0].n=i===0?fhPair()[0]:'Team A'; G.teams[1].n=i===0?fhPair()[1]:'Team B'; fhSave(); fhDraw(); break;
     case 'zero': if(fhConfirm(key)){ G.teams.forEach(t=>{ t.s=0; t.w=0; }); G.played=[]; G.back=null; G.jp=null; G.tie=false; G.cnt=false; G.qi=0; fhResetQ(); fhU=[]; fhSave(); fhDraw(); } break;
     case 'np': G.np[i]=Math.min(12,Math.max(2,G.np[i]+d)); fhSave(); fhDraw(); break;
-    case 'atstart': fhAnsStart(); break;
-    case 'atstop': fhAnsStop(); fhSave(); fhDraw(); break;
+    case 'atstart': G.auto=true; fhAnsStart(); break;
+    case 'atstop': G.auto=false; fhAnsStop(); fhSave(); fhDraw(); break;
     case 'atset': G.at=Math.min(60,Math.max(5,G.at+d)); fhSave(); fhDraw(); break;
     case 'ctl': fhCtl(i); break;
     case 'rev': fhReveal(i); break;
@@ -4650,6 +4657,14 @@ function rbFold(sec,part){ const out=[]; sec.forEach(x=>{ const b=part(['',x[1],
 // Tick-Tock: the answer and the valid answers hide again whenever a new round comes up.
 let ngShown=null; const ngShow0=show;
 show=function(n){ ngShow0(n); const r=ROUNDS[n-1]; if(r!==ngShown){ ngShown=r; $('ansBox').classList.add('hidden'); $('hideAns').textContent='Show answer'; $('validList').style.display='none'; $('validBtn').textContent='Valid answers'; } };
+// Janta Ka Jawab: once the host has started the answer timer, the next clock arms itself after every turn:
+// a 5-second pause before the next player, a 10-second pause before the steal. Stop the timer ends the chain.
+function fhArmAuto(){ if(G&&G.auto&&!G.tEnd&&!G.wEnd&&G.ph==='board'&&!G.done&&!G.tie&&G.ctl>=0&&$('fh').classList.contains('on')){ G.wEnd=Date.now()+(G.steal?10:5)*1000; clearInterval(fhAT); fhAT=setInterval(fhAnsTick,200); } }
+function fhTmHTML(){
+  if(G.tEnd) return `<span class="fhanst" id="fhAns">${fhAnsLeft()}</span><button class="sm" data-a="atstop">Stop the timer</button>`;
+  if(G.wEnd) return `<span class="fhwait">${G.steal?fhN(1-G.ctl)+'’s 30 seconds':'Player '+(G.turn+1)+'’s turn'} start${G.steal?'':'s'} in <b id="fhWait">${Math.max(0,Math.ceil((G.wEnd-Date.now())/1000))}</b></span><button class="sm" data-a="atstop">Stop the timer</button>`;
+  return `<button data-a="atstart">${G.steal?'Start the 30-second steal timer':'Start the '+G.at+'-second answer timer'}</button>`;
+}
 // Janta Ka Jawab: the answers hide again on every new question until the host taps Show answers.
 const ngFhNext0=fhNext; fhNext=function(){ if(G) G.host=false; ngFhNext0(); };
 
