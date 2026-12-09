@@ -51,4 +51,5 @@
   - Teens: all 20 sets. The old Teens survey sets are retired.
   - Youth: all 20 sets. The old Youth survey sets are retired.
   - Couples: all 20 sets. The 20 old Couples "Mix" survey sets are retired.
+  - Family: all 20 sets (school mornings, dinner table, road trips, grandparents, festivals at home, pets, society life, sick days, shopping, photo albums, monsoon, chores, bedtime, the family WhatsApp group, traditions). The old Family survey sets are retired.
 - Answers are labelled as estimates unless a question names a real survey source.
