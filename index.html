@@ -820,6 +820,11 @@ details.ngrules{margin-top:18px}
 #fh .fhainote{margin-top:6px;font-size:12px;opacity:.65}
 #my .myai{margin:14px 0;padding:12px;border:1px dashed rgba(217,180,91,.6);border-radius:12px}
 #my .myai textarea{width:100%;box-sizing:border-box}
+#fh .fhrec{display:block;width:100%;margin:0 0 8px;padding:12px;border-radius:12px;font-weight:800;font-size:16px}
+#fh .fhrec.on{background:#b6312c;color:#fff;border-color:#b6312c}
+#fh .fhrecdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e5484d;vertical-align:middle;margin-right:4px;animation:fhrecp 1s ease-in-out infinite}
+@keyframes fhrecp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){#fh .fhrecdot{animation:none}}
 
 /* ===== Direction A, "Card table" (9 Dec 2026): a greener felt with a fine grain, poker-chip groups, a fanned hand of the
    three main games, a deck of smaller cards, and one dock for scores and the TV. Loaded last, so it wins over older rules. ===== */
@@ -5698,6 +5703,30 @@ function myCloudMerge(name,get,set,ok){ return function merge(c){
    1. Janta Ka Jawab: the host types what a player said; Claude says which board answer it is. The host still taps.
    2. My sets: describe an occasion; Claude drafts a whole Janta Ka Jawab set into the editor to check and save. ===== */
 let AI=null, aiTxt='', aiRes=null, aiBusy=false, aiBrief='', aiDraftMsg='';
+// Voice: the microphone is on ONLY between the host's two taps on Record (and stops itself after 20 s); whatever is heard then is the answer.
+let DICT=null, aiRecOn=false, aiHeard='', aiPart='', aiRecT=null, aiMicMsg='';
+(async()=>{
+  try{ if(window.claude&&typeof window.claude.use==='function') DICT=await window.claude.use('dictation'); }catch(e){ DICT=null; }
+  if(!DICT) return;
+  DICT.onPartial(({text})=>{ aiPart=String(text||''); const h=$('fhAiHeard'); if(h) h.textContent=(aiHeard+' '+aiPart).trim()||'Listening…'; });
+  DICT.onFinal(({text})=>{ aiHeard=(aiHeard+' '+String(text||'')).trim(); aiPart=''; const h=$('fhAiHeard'); if(h) h.textContent=aiHeard||'Listening…'; });
+  DICT.onState(({state})=>{ if(state!=='listening'&&aiRecOn){ aiRecOn=false; clearTimeout(aiRecT); aiRecDone(); } });
+  if($('fh').classList.contains('on')&&G&&G.ph==='board') fhDraw();
+})();
+function aiRec(){   // called straight from the tap: the browser only lets the microphone start from a tap
+  if(!DICT||!AI||aiBusy) return;
+  if(aiRecOn){ aiRecStop(); return; }
+  aiHeard=''; aiPart=''; aiRes=null; aiMicMsg=''; aiRecOn=true;
+  DICT.start().catch(e=>{ aiRecOn=false; clearTimeout(aiRecT); if(e&&e.code==='not_granted'){ DICT=null; aiMicMsg='Microphone not allowed. Type the answer instead.'; } else aiMicMsg='The microphone did not start. Tap Record again, or type.'; if($('fh').classList.contains('on')) fhDraw(); });
+  clearTimeout(aiRecT); aiRecT=setTimeout(aiRecStop,20000);
+  fhDraw();
+}
+async function aiRecStop(){ if(!aiRecOn||!DICT) return; aiRecOn=false; clearTimeout(aiRecT); try{ await DICT.stop(); }catch(e){} aiRecDone(); }
+function aiRecDone(){
+  const t=(aiHeard+' '+aiPart).trim(); aiPart='';
+  if(t){ aiTxt=t.slice(0,80); aiMatch(); }
+  else { aiMicMsg='Heard nothing. Tap Record and ask the player to answer again.'; if($('fh').classList.contains('on')) fhDraw(); }
+}
 (async()=>{
   try{ if(window.claude&&typeof window.claude.use==='function') AI=await window.claude.use('sample'); }catch(e){ AI=null; }
   if(!AI) return;
@@ -5723,7 +5752,10 @@ function aiMatchHTML(){
     else if(r.i>=0) out=`${said} = answer ${r.i+1}, <b>${esc(c.A[r.i][0])}</b>${r.why?' · '+esc(r.why):''} <button class="sm grn" data-a="rev" data-i="${r.i}">Reveal answer ${r.i+1}</button>`;
     else out=`${said} is not on the board${r.off?' (some said it, but it scores nothing)':''}. <button class="sm red" data-a="strike">&#10007; Strike</button>`;
   }
-  return `<div class="fhai"><div class="fhairow"><input id="fhAiIn" maxlength="80" placeholder="Type what they said" aria-label="What the player said" value="${esc(aiTxt)}"><button class="sm" data-a="aimatch"${aiBusy?' disabled':''}>Match with AI</button></div>${out?`<div class="fhaiout" role="status">${out}</div>`:''}<div class="fhainote">AI suggests; you decide.</div></div>`;
+  const mic=DICT?`<button class="fhrec${aiRecOn?' on':''}" data-a="airec"${aiBusy?' disabled':''} aria-pressed="${aiRecOn}">${aiRecOn?'&#9632; Stop and match':'&#127908; Record answer'}</button>`:'';
+  if(aiRecOn) out=`<span class="fhrecdot" aria-hidden="true"></span> Listening… <span id="fhAiHeard">${esc((aiHeard+' '+aiPart).trim())}</span>`;
+  else if(aiMicMsg&&!out) out=esc(aiMicMsg);
+  return `<div class="fhai">${mic}<div class="fhairow"><input id="fhAiIn" maxlength="80" placeholder="${DICT?'Or type what they said':'Type what they said'}" aria-label="What the player said" value="${esc(aiTxt)}"><button class="sm" data-a="aimatch"${aiBusy||aiRecOn?' disabled':''}>Match with AI</button></div>${out?`<div class="fhaiout" role="status">${out}</div>`:''}<div class="fhainote">${DICT?'The microphone is on only while recording. ':''}AI suggests; you decide.</div></div>`;
 }
 const aiBoard0=fhBoardHTML;
 fhBoardHTML=function(){ const h=aiBoard0(), a=aiMatchHTML(); return a?h.replace('<div class="fhboard">',a+'<div class="fhboard">'):h; };
@@ -5750,6 +5782,9 @@ Reply with JSON only: {"board": a number from 1 to ${n}, or 0 if it matches none
 $('fh').addEventListener('input',e=>{ if(e.target.id==='fhAiIn') aiTxt=e.target.value; });
 $('fh').addEventListener('keydown',e=>{ if(e.target.id==='fhAiIn'&&e.key==='Enter'){ e.preventDefault(); aiMatch(); } });
 $('fh').addEventListener('click',e=>{ if(e.target.closest('[data-a="aimatch"]')) aiMatch(); });
+$('fh').addEventListener('click',e=>{ if(e.target.closest('[data-a="airec"]')) aiRec(); });
+const aiFhClose0=fhClose; fhClose=function(){ if(aiRecOn){ aiRecOn=false; clearTimeout(aiRecT); try{ DICT.stop(); }catch(e){} } aiFhClose0(); };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&aiRecOn) aiRecStop(); });
 
 // ---- 2. My sets: draft a Janta Ka Jawab set from a short description ----
 function aiDraftHTML(){
