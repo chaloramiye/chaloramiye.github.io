@@ -809,6 +809,8 @@ details.ngrules{margin-top:18px}
 @keyframes uiFlip{0%{transform:perspective(900px) rotateY(-100deg);opacity:.3}65%{transform:perspective(900px) rotateY(10deg);opacity:1}100%{transform:none}}
 @keyframes uiIn{from{transform:translateY(8px) scale(.98);opacity:.4}to{transform:none;opacity:1}}
 @keyframes uiFan{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+/* Janta Ka Jawab: answers beyond the board's 4, 5 or 6 slots, for the host only; they score nothing */
+#fh .fhextra{margin:10px 0 0;padding:8px 12px;border:1px dashed rgba(217,180,91,.55);border-radius:10px;font-size:14px;line-height:1.4;color:var(--mist)}
 
 /* ===== Direction A, "Card table" (9 Dec 2026): a greener felt with a fine grain, poker-chip groups, a fanned hand of the
    three main games, a deck of smaller cards, and one dock for scores and the TV. Loaded last, so it wins over older rules. ===== */
@@ -2869,7 +2871,7 @@ FH.push(...[{"name":"Occasions mix 1","tag":"Diwali, Navratri & Garba, Weddings 
 
 /* ===== Janta Ka Jawab: a survey-style team game. It has its own storage key; My sets and the bomb game are not touched. ===== */
 const FHKEY='ttd_fh_v1';
-const FH_DV=8;   // goes up whenever the sets are regrouped, so old "played" ticks are not trusted
+const FH_DV=9;   // goes up whenever the sets are regrouped, so old "played" ticks are not trusted
 const FH_NOTE='The points are estimates of how popular each answer is. No real survey was run. The host decides whether a close answer counts.';
 const FH_RULES='<ol>'+
  '<li><b>Teams (6&ndash;8 couples).</b> Easiest: Husbands vs Wives, 6 to 8 on each side. Or make two teams of 3 or 4 couples and let each couple answer together as one player. Number the players on each team 1, 2, 3 &hellip; and set that count on this screen. The host keeps the phone and reads every question aloud.</li>'+
@@ -2885,7 +2887,9 @@ const fhFive=v=>[v,v,v,v,v];
 const fhNew=()=>({v:1,ph:'setup',back:null,set:0,qi:0,tie:false,cnt:false,teams:[{n:'Team A',s:0,w:0},{n:'Team B',s:0,w:0}],ctl:-1,strikes:0,steal:false,rev:[],bank:0,done:false,won:-1,msg:'',host:false,played:[],jp:null,jpSecs:[30,35],jpTarget:150,np:[7,7],turn:0,dv:FH_DV,seen:[],at:10,tEnd:0});
 const fhRaw=t=>(String(G.teams[t].n||'').trim()||('Team '+'AB'[t]));
 const fhN=t=>esc(fhRaw(t));
-function fhCur(){ const st=FH[G.set]; if(G.tie) return {m:1,q:st.tie[0],A:st.tie[1],id:st.tie[2]}; const r=st.rounds[G.qi]; return {m:r[0],q:r[1],A:r[2],id:r[3]}; }
+function fhTopN(A,id,own){ if(own) return A.length; let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))|0; return Math.min(A.length,4+Math.abs(h)%3); }
+function fhCut(c,own){ const n=fhTopN(c.A,c.id,own); c.X=c.A.slice(n); c.A=c.A.slice(0,n); return c; }
+function fhCur(){ const st=FH[G.set], own=st.g==='my'; if(G.tie) return fhCut({m:1,q:st.tie[0],A:st.tie[1],id:st.tie[2]},own); const r=st.rounds[G.qi]; return fhCut({m:r[0],q:r[1],A:r[2],id:r[3]},own); }
 // Every question has an id; the ones already asked are remembered, whichever mix they turn up in.
 function fhSee(id){ if(id&&!G.seen.includes(id)) G.seen.push(id); }
 function fhSeenCount(i){ const s=FH[i]; let n=0; s.rounds.forEach(r=>{ if(G.seen.includes(r[3])) n++; }); if(G.seen.includes(s.tie[2])) n++; s.jackpot.forEach(j=>{ if(G.seen.includes(j[2])) n++; }); return n; }
@@ -2896,7 +2900,7 @@ function fhStopTimer(){ if(fhT){ clearInterval(fhT); fhT=null; } }
 // Answer timer: the host starts it for each contestant; when it runs out, the team gets a strike by itself.
 function fhAnsLeft(){ return G&&G.tEnd?Math.max(0,Math.ceil((G.tEnd-Date.now())/1000)):0; }
 function fhAnsStop(){ if(fhAT){ clearInterval(fhAT); fhAT=null; } if(G){ G.tEnd=0; G.wEnd=0; } }
-function fhAnsStart(){ if(G.ph!=='board'||G.done) return; fhAnsStop(); G.tEnd=Date.now()+(G.steal?30:G.at)*1000; fhAT=setInterval(fhAnsTick,200); fhSave(); fhDraw(); }
+function fhAnsStart(){ if(G.ph!=='board'||G.done) return; fhAnsStop(); G.late=0; G.tEnd=Date.now()+(G.steal?30:G.at)*1000; fhAT=setInterval(fhAnsTick,200); fhSave(); fhDraw(); }
 function fhAnsTick(){
   if(!G||(!G.tEnd&&!G.wEnd)||G.ph!=='board'||G.done){ fhAnsStop(); return; }
   if(G.wEnd){ const w=$('fhWait'), l=Math.max(0,Math.ceil((G.wEnd-Date.now())/1000)); if(w) w.textContent=String(l); if(l>0) return; G.wEnd=0; fhAnsStart(); return; }   // the pause between turns is over: the next clock starts by itself
@@ -2931,7 +2935,7 @@ function fhLoad(){
   if(G.rev.length!==fhCur().A.length) fhResetQ();
   fhNorm();
 }
-function fhPush(){ fhU.push(JSON.stringify(G)); if(fhU.length>40) fhU.shift(); }
+function fhPush(){ if(G) G.late=0; fhU.push(JSON.stringify(G)); if(fhU.length>40) fhU.shift(); }
 function fhUndo(){
   if(!fhU.length) return;
   fhStopTimer(); if(fhAT){ clearInterval(fhAT); fhAT=null; } G=JSON.parse(fhU.pop()); G.tEnd=0; G.wEnd=0;
@@ -2950,7 +2954,7 @@ function fhSnd(k){
   }catch(e){}
 }
 function fhFlashX(n){ if(G){ G.xe=Date.now(); G.xn=n; } const x=$('fhX'); x.textContent='✗'.repeat(n); x.classList.add('on'); clearTimeout(fhFlashX.t); fhFlashX.t=setTimeout(()=>x.classList.remove('on'),900); }
-function fhOpen(){ if(running) return; if(!G) fhLoad(); fhU=[]; fhFix=false; fhArm=''; $('fh').classList.add('on'); fhDraw(true); }
+function fhOpen(){ if(running) return; if(!G) fhLoad(); fhU=[]; G.late=0; fhFix=false; fhArm=''; $('fh').classList.add('on'); fhDraw(true); }
 function fhClose(){ fhNorm(); fhSave(); fhArm=''; $('fh').classList.remove('on'); if(typeof gnRefresh==='function') gnRefresh(); }
 function fhDraw(top){ $('fhBody').innerHTML=G.ph==='board'?fhBoardHTML():G.ph==='final'?fhFinalHTML():G.ph==='jp'?fhJpHTML():fhSetupHTML(); if(top) $('fh').scrollTop=0; fhPop=-1; }
 function fhToSets(){ if(G.ph==='setup'){ fhDraw(true); return; } fhNorm(); G.back=G.ph; G.ph='setup'; fhU=[]; fhFix=false; fhSave(); fhDraw(true); }
@@ -2959,6 +2963,7 @@ function fhToSets(){ if(G.ph==='setup'){ fhDraw(true); return; } fhNorm(); G.bac
 function fhStart(i){ fhU=[]; G.set=i; G.qi=0; G.tie=false; G.cnt=false; G.jp=null; G.back=null; G.ph='board'; G.teams[0].s=0; G.teams[1].s=0; fhResetQ(); fhSave(); fhDraw(true); }
 function fhCtl(t){ if(G.ph!=='board'||G.done||G.steal||G.tie||G.ctl===t) return; fhPush(); G.ctl=t; G.turn=(fhFace(t)+1)%G.np[t]; G.msg=fhRaw(t)+' are playing. Three strikes and '+fhRaw(1-t)+' can steal.'; fhSave(); fhDraw(); }
 function fhReveal(i){
+  if(G&&G.ph==='board'&&!G.rev[i]&&G.late&&G.late===fhU.length){ fhUndo(); G.late=0; G.msg='Late answer counted: the timed-out strike is cancelled.'; }
   if(G.ph!=='board'||G.rev[i]) return;
   fhAnsStop();
   const c=fhCur(); fhPush(); G.rev[i]=true; fhPop=i;
@@ -2974,11 +2979,12 @@ function fhStrike(timeUp){
   if(G.ph!=='board'||G.done) return;
   fhAnsStop();
   if(G.tie||G.ctl<0){ fhFlashX(1); fhSnd('buzz'); fhSave(); return; }       // face-off or tie-breaker: buzzer only, no strike counted
-  fhPush();
-  if(G.steal){ fhFlashX(1); fhSnd('buzz'); fhAward(G.ctl,'kept',true); return; }
+  fhPush(); G.late=timeUp?fhU.length:0;
+  if(G.steal){ fhFlashX(1); fhSnd('buzz'); fhAward(G.ctl,'kept',true); if(timeUp){ G.msg+=' Late but right? Tap the answer to count it.'; fhSave(); fhDraw(); } return; }
   G.strikes++; G.turn=(G.turn+1)%G.np[G.ctl]; fhFlashX(G.strikes); fhSnd('buzz');
   if(G.strikes>=3){ G.steal=true; G.msg=(timeUp?'Time is up! ':'')+'Three strikes! '+fhRaw(1-G.ctl)+' can STEAL with one answer.'; }
   else G.msg=(timeUp?'Time is up! ':'')+'Strike '+G.strikes+'.';
+  if(timeUp) G.msg+=' Late but right? Tap the answer to cancel the strike.';
   fhSave(); fhDraw();
 }
 function fhAward(t,how,pushed){
@@ -3067,7 +3073,7 @@ function fhBoardHTML(){
   const tm=(G.done||G.steal||(!G.tie&&G.ctl>=0))?'':`<div class="fhrow fhtm">${fhTmHTML()}</div>`;
   const manual=(!G.done&&!G.tie&&G.bank>0)?`<div class="fhrow"><button class="sm ghost" data-a="award" data-i="0">Give the bank to ${fhN(0)}</button><button class="sm ghost" data-a="award" data-i="1">Give the bank to ${fhN(1)}</button></div>`:'';
   const tools=`<div class="fhrow">${fhU.length?'<button class="sm" data-a="undo">&#8630; Undo</button>':''}<button class="sm" data-a="fix">&#9998; Fix scores</button><button class="sm" data-a="host">${G.host?'Hide answers (TV)':'Show answers (host)'}</button>${G.done?'':`<button class="sm" data-a="next">${fhArm==='next'?'Tap again to skip':'Skip &#9197;'}</button>`}</div>`;
-  return head+fhTeamsHTML()+`<div class="fhq">${esc(c.q)}</div><div class="fhmsg" aria-live="polite">${esc(msg)}</div>${turn}${tm}${act}<div class="fhboard">${board}</div><div class="fhbank"><span>Bank <b>${G.bank}</b></span>${G.tie?'':strikes}</div>${manual}${tools}${fhFix?fhFixHTML():''}`;
+  return head+fhTeamsHTML()+`<div class="fhq">${esc(c.q)}</div><div class="fhmsg" aria-live="polite">${esc(msg)}</div>${turn}${tm}${act}<div class="fhboard">${board}</div>${c.X.length&&(G.host||G.done)?`<div class="fhextra"><b>Also said, no points:</b> ${c.X.map(a=>esc(a[0])).join(', ')}</div>`:''}<div class="fhbank"><span>Bank <b>${G.bank}</b></span>${G.tie?'':strikes}</div>${manual}${tools}${fhFix?fhFixHTML():''}`;
 }
 function fhFinalHTML(){
   const st=FH[G.set], a=G.teams[0], b=G.teams[1], tie=a.s===b.s, w=a.s>b.s?0:1;
@@ -4790,7 +4796,7 @@ function tvLobbyHTML(S){
   return `<div class="tvlobby"><div class="tvmark">Janta Ka Jawab</div>${fin?`<div class="tvwin">${a.s===b.s?'It is a tie!':esc(tvName(S,a.s>b.s?0:1))+' win!'}</div>`:'<div class="tvsub">The host is choosing the next set.</div>'}<div class="tvscores">${tvTeamHTML(S,0,fin&&a.s>b.s)}${tvTeamHTML(S,1,fin&&b.s>a.s)}</div></div>`;
 }
 function tvBoardHTML(S,m){
-  const st=FH[S.set], c=S.tie?{m:1,q:st.tie[0],A:st.tie[1]}:{m:st.rounds[S.qi][0],q:st.rounds[S.qi][1],A:st.rounds[S.qi][2]};
+  const st=FH[S.set], c=fhCut(S.tie?{m:1,q:st.tie[0],A:st.tie[1],id:st.tie[2]}:{m:st.rounds[S.qi][0],q:st.rounds[S.qi][1],A:st.rounds[S.qi][2],id:st.rounds[S.qi][3]},st.g==='my');
   const n=c.A.length, half=Math.floor(n/2), odd=n%2===1, old=tvPrev&&tvPrev.g==='jodi'&&tvSame(tvPrev.d,S)?tvPrev.d:null;
   const bars=c.A.map((a,i)=>{
     const last=odd&&i===n-1, pos=last?`grid-column:1/-1;grid-row:${half+1}`:`grid-column:${i<half?1:2};grid-row:${(i%half)+1}`;   // 1, 2 down the left, then 3, 4 down the right, like the show
