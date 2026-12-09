@@ -765,7 +765,15 @@ details.ngrules{margin-top:18px}
 /* Janta Ka Jawab: the pause before the next clock, and the steal button beside the steal timer */
 .fhwait{font-size:15px;font-weight:700;color:var(--mist)}
 .fhwait b{font-family:var(--display);font-size:30px;color:var(--gold);margin-left:4px;font-variant-numeric:tabular-nums}
-.fhsteal>button:not(.sm){flex:1 1 0;min-width:0}
+.fhtmr{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+.fhtmr>button:not(.sm){flex:1 1 auto;white-space:nowrap}
+.fhwait{white-space:nowrap}
+.fhsteal .fhtmr{gap:6px}
+.fhsteal .fhwait{font-size:13px}
+.fhsteal .fhwait b{font-size:26px;margin-left:2px}
+.fhsteal .fhtmr .sm{padding-left:10px;padding-right:10px}
+.fhsteal>button.big,.fhsteal>.fhtmr{flex:1 1 0;min-width:0}
+.fhsteal>button.big{white-space:nowrap;padding-left:8px;padding-right:8px}
 </style></head><body>
 <nav id="gnNav"><button id="gnHome" class="sec">&#8249; Games</button></nav>
 <header><span id="setName">Tick-Tock Defuser</span><span id="rcount">Round 0 / 20</span></header>
@@ -2862,13 +2870,13 @@ function fhBoardHTML(){
   else if(G.tie) act=`<div class="fhrow"><button class="grn big" data-a="award" data-i="0">${fhN(0)} win</button><button class="grn big" data-a="award" data-i="1">${fhN(1)} win</button></div><div class="fhrow"><button class="red" data-a="strike">&#10007; Not on the board</button></div>`;
   else if(G.steal) act=`<div class="fhrow fhtm fhsteal"><button class="red big" data-a="strike">&#10007; Steal failed</button>${fhTmHTML()}</div><p class="fhsub">If ${fhN(1-G.ctl)} name an answer on the board, tap that answer instead.</p>`;
   else if(G.ctl<0) act=`<div class="fhrow"><button class="grn big" data-a="ctl" data-i="0">${fhN(0)} play</button><button class="grn big" data-a="ctl" data-i="1">${fhN(1)} play</button></div><div class="fhrow"><button class="red" data-a="strike">&#10007; Not on the board</button></div>`;
-  else act=`<div class="fhrow"><button class="red big" data-a="strike">&#10007; Strike (${G.strikes} of 3)</button></div>`;
+  else act=`<div class="fhrow fhtm fhsteal"><button class="red big" data-a="strike">&#10007; Strike (${G.strikes} of 3)</button>${fhTmHTML()}</div>`;
   const msg=G.msg||(G.done?'':G.tie?fhFaceMsg()+' Tap the answers given, then the team with the HIGHER answer.':G.ctl<0?fhFaceMsg()+' Tap the answers given, then the team that plays.':'');
   const turn=(!G.done&&!G.tie&&G.ctl>=0)?`<div class="fhturn">${G.steal?`Steal: <b>${fhN(1-G.ctl)}</b> talk it over, then give one answer.`:`Now answering: <b>${fhN(G.ctl)} &middot; Player ${G.turn+1}</b> of ${G.np[G.ctl]}`}</div>`:'';
-  const tm=(G.done||G.steal)?'':`<div class="fhrow fhtm">${fhTmHTML()}</div>`;
+  const tm=(G.done||G.steal||(!G.tie&&G.ctl>=0))?'':`<div class="fhrow fhtm">${fhTmHTML()}</div>`;
   const manual=(!G.done&&!G.tie&&G.bank>0)?`<div class="fhrow"><button class="sm ghost" data-a="award" data-i="0">Give the bank to ${fhN(0)}</button><button class="sm ghost" data-a="award" data-i="1">Give the bank to ${fhN(1)}</button></div>`:'';
   const tools=`<div class="fhrow">${fhU.length?'<button class="sm" data-a="undo">&#8630; Undo</button>':''}<button class="sm" data-a="fix">&#9998; Fix scores</button><button class="sm" data-a="host">${G.host?'Hide answers (TV)':'Show answers (host)'}</button>${G.done?'':`<button class="sm" data-a="next">${fhArm==='next'?'Tap again to skip':'Skip &#9197;'}</button>`}</div>`;
-  return head+fhTeamsHTML()+`<div class="fhq">${esc(c.q)}</div><div class="fhmsg" aria-live="polite">${esc(msg)}</div>${turn}${tm}<div class="fhboard">${board}</div><div class="fhbank"><span>Bank <b>${G.bank}</b></span>${G.tie?'':strikes}</div>${act}${manual}${tools}${fhFix?fhFixHTML():''}`;
+  return head+fhTeamsHTML()+`<div class="fhq">${esc(c.q)}</div><div class="fhmsg" aria-live="polite">${esc(msg)}</div>${turn}${tm}${act}<div class="fhboard">${board}</div><div class="fhbank"><span>Bank <b>${G.bank}</b></span>${G.tie?'':strikes}</div>${manual}${tools}${fhFix?fhFixHTML():''}`;
 }
 function fhFinalHTML(){
   const st=FH[G.set], a=G.teams[0], b=G.teams[1], tie=a.s===b.s, w=a.s>b.s?0:1;
@@ -4660,10 +4668,11 @@ show=function(n){ ngShow0(n); const r=ROUNDS[n-1]; if(r!==ngShown){ ngShown=r; $
 // Janta Ka Jawab: once the host has started the answer timer, the next clock arms itself after every turn:
 // a 5-second pause before the next player, a 10-second pause before the steal. Stop the timer ends the chain.
 function fhArmAuto(){ if(G&&G.auto&&!G.tEnd&&!G.wEnd&&G.ph==='board'&&!G.done&&!G.tie&&G.ctl>=0&&$('fh').classList.contains('on')){ G.wEnd=Date.now()+(G.steal?10:5)*1000; clearInterval(fhAT); fhAT=setInterval(fhAnsTick,200); } }
-function fhTmHTML(){
-  if(G.tEnd) return `<span class="fhanst" id="fhAns">${fhAnsLeft()}</span><button class="sm" data-a="atstop">Stop the timer</button>`;
-  if(G.wEnd) return `<span class="fhwait">${G.steal?fhN(1-G.ctl)+'’s 30 seconds':'Player '+(G.turn+1)+'’s turn'} start${G.steal?'':'s'} in <b id="fhWait">${Math.max(0,Math.ceil((G.wEnd-Date.now())/1000))}</b></span><button class="sm" data-a="atstop">Stop the timer</button>`;
-  return `<button data-a="atstart">${G.steal?'Start the 30-second steal timer':'Start the '+G.at+'-second answer timer'}</button>`;
+function fhTmHTML(){   // one group, so in the Strike row the timer takes half the width
+  const stop='<button class="sm" data-a="atstop">Stop</button>';
+  if(G.tEnd) return `<span class="fhtmr"><span class="fhanst" id="fhAns">${fhAnsLeft()}</span>${stop}</span>`;
+  if(G.wEnd) return `<span class="fhtmr"><span class="fhwait">${G.steal?'Steal':'Next'} in <b id="fhWait">${Math.max(0,Math.ceil((G.wEnd-Date.now())/1000))}</b></span>${stop}</span>`;
+  return `<span class="fhtmr"><button data-a="atstart">Start ${G.steal?30:G.at} s timer</button></span>`;
 }
 // Janta Ka Jawab: the answers hide again on every new question until the host taps Show answers.
 const ngFhNext0=fhNext; fhNext=function(){ if(G) G.host=false; ngFhNext0(); };
