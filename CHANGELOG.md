@@ -1,0 +1,38 @@
+# Changelog
+
+## 2026-12-09
+
+### Kachuful score sheet
+- **Setup card before round 1:**
+  - Number of decks (1–4; 52, 104, 156 or 208 cards). The most cards per player is worked out as ⌊52 × decks ÷ players⌋.
+  - A custom maximum, never above that limit.
+  - Round order: descending first or ascending first.
+  - Who calls first in round 1.
+  - Game length: full cycle, a set number of rounds, or until the host ends it.
+  - Start is blocked if there are not enough cards.
+- **Round sequence:** cards go up and down between 1 and the chosen maximum without repeating the endpoint. The header shows the round, cards, trump, next round's cards and direction.
+- **Calling order:**
+  - The first caller moves one seat each round, so everyone gets a turn.
+  - The dealer is the player just before the first caller and calls last.
+  - The order is shown, with the current caller highlighted.
+- **Calls:**
+  - Calls are tap chips from 0 to the round's cards.
+  - The last caller's forbidden number (the one that makes the calls add up to the cards) is greyed out, with the reason shown.
+  - Next round stays locked until every call is in and valid. Calls are re-checked whenever any call is edited.
+- **Results:**
+  - Only a Missed button. Everyone not marked Missed made their call.
+  - Points are added once, when the host taps Next round (or Finish game / End game).
+  - Scoring is unchanged: 0 → 10, n → n × 10 + 1, missed → 0 (or minus, if chosen).
+- **Corrections:** past and finished rounds are locked. "Correct round N" unlocks one round so its calls or Missed marks can be changed. A round can never be scored twice.
+- **Duplicate cards:** with two or more decks, a later identical card beats the earlier one. It never beats a higher card, and trump still beats every other suit. A "Who won this hand?" checker applies this.
+- Saved games from before this update load as 1 deck, descending, with the same caller order and totals.
+- The rule-book page is updated to match.
+
+### Tick-Tock Defuser
+- New question library:
+  - Kids: all 20 sets. The old Kids sets are retired.
+  - Teens: Sets 1–15.
+- Every round was checked against all earlier rounds for repeated categories and answers.
+
+### Janta Ka Jawab
+- Answers are labelled as estimates unless a question names a real survey source.
