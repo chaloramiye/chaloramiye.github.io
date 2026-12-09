@@ -50,4 +50,5 @@
   - Kids: all 20 sets. The old Kids survey sets are retired.
   - Teens: all 20 sets. The old Teens survey sets are retired.
   - Youth: all 20 sets. The old Youth survey sets are retired.
+  - Couples: all 20 sets. The 20 old Couples "Mix" survey sets are retired.
 - Answers are labelled as estimates unless a question names a real survey source.
