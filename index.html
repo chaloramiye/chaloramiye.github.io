@@ -345,6 +345,8 @@ html:has(#tv.on),html:has(#home.on),html:has(#fh.on),html:has(#sc.on){overflow:h
 #tv button{min-width:0;font-size:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;font-weight:700;box-shadow:none;letter-spacing:0}
 .tvbar0{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:2;opacity:.4}
 .tvbar0:hover,.tvbar0:focus-within{opacity:1}
+.tvbarR{display:flex;gap:8px}
+#tvHostBtn.arm{background:#b6312c;color:#fff;opacity:1}
 #tvMute{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:2;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--gold);color:#221a06;white-space:nowrap}
 #tvMute[hidden]{display:none}
 #tvBody{height:100%;box-sizing:border-box;padding:max(46px,6.2vh) 3.2vw 2.6vh;display:flex;flex-direction:column}
@@ -1078,7 +1080,7 @@ main>.btns>#btn,main>.btns>#crack,main>.btns>#next{font-size:16px;letter-spacing
  </div>
 </div>
 <canvas id="gnFx" aria-hidden="true"></canvas>
-<div id="tv" role="dialog" aria-label="TV screen for Janta Ka Jawab"><div class="tvbar0"><button data-a="tvclose">&#8249; Games</button><button data-a="tvfull">Full screen</button></div><div id="tvMute" hidden>Tap this screen once for sound</div><div id="tvBody"></div><div id="tvX" aria-hidden="true"></div></div>
+<div id="tv" role="dialog" aria-label="TV screen for Janta Ka Jawab"><div class="tvbar0"><button data-a="tvclose">&#8249; Games</button><span class="tvbarR"><button data-a="tvhost" id="tvHostBtn" hidden>Link a new host</button><button data-a="tvfull">Full screen</button></span></div><div id="tvMute" hidden>Tap this screen once for sound</div><div id="tvBody"></div><div id="tvX" aria-hidden="true"></div></div>
 <div id="rb" role="dialog" aria-label="Rule book"><div class="rbtop"><b id="rbTitle">Rule book</b><span><button data-a="list" id="rbBack">All games</button><button data-a="close">&#8249; Games</button></span></div><div id="rbBody"></div></div>
 <div id="cs" role="dialog" aria-label="Card scores"><div class="rbtop"><b id="csTitle">Card scores</b><span><button data-a="close">&#8249; Games</button></span></div><div id="csBody"></div></div>
 <script>
@@ -4830,12 +4832,14 @@ function tvDraw(){
   catch(e){ tvErr='ver'; tvM=null; el.innerHTML=tvWaitHTML(); }
   if($('tvClock')){ tvClockTick(); tvTick=setInterval(tvClockTick,100); }
   $('tvMute').hidden=!tvQuiet();
+  tvHostShow(!!m);
 }
 $('tv').addEventListener('click',e=>{
   try{ audio(); }catch(err){} $('tvMute').hidden=true;
   const b=e.target.closest('[data-a]'); if(!b) return;
   const a=b.dataset.a;
   if(a==='tvclose') tvClose();
+  else if(a==='tvhost'){ if(!tvHostArm()) return; tvMy=tvNewCode(); lsSet(TVCODE,tvMy); tvM=null; tvPrev=null; if(tvDb||tvRelay) tvListen(); tvDraw(); }
   else if(a==='tvnew'){ tvMy=tvNewCode(); lsSet(TVCODE,tvMy); tvM=null; tvPrev=null; if(tvDb||tvRelay) tvListen(); tvDraw(); }
   else if(a==='tvretry'){ tvTries=0; if(tvDb||tvRelay) tvListen(); tvDraw(); }
   else if(a==='tvfull'){ try{ const t=$('tv'), f=t.requestFullscreen||t.webkitRequestFullscreen; if(f){ const r=f.call(t); if(r&&r.catch) r.catch(()=>{}); } }catch(err){} }
@@ -4853,6 +4857,16 @@ $('tv').addEventListener('click',e=>{
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&tvOn()) wake(); });   // keep the big screen awake after it comes back into view
 new MutationObserver(tvSend).observe(document.body,{attributes:true,attributeFilter:['class']});   // the bomb starting, going off or being defused goes out at once
 
+// TV "Link a new host": the first tap asks, a second tap within 4 seconds drops the current phone and shows a new code.
+let tvHostAt=0;
+function tvHostShow(on){ const b=$('tvHostBtn'); if(!b) return; b.hidden=!on; if(!on){ tvHostAt=0; b.classList.remove('arm'); b.textContent='Link a new host'; } }
+function tvHostArm(){
+  const b=$('tvHostBtn'), now=Date.now();
+  if(tvHostAt&&now-tvHostAt<4000){ tvHostAt=0; if(b){ b.classList.remove('arm'); b.textContent='Link a new host'; } return true; }
+  tvHostAt=now; if(b){ b.classList.add('arm'); b.textContent='Tap again: drop this phone and show a new code'; }
+  clearTimeout(tvHostArm.t); tvHostArm.t=setTimeout(()=>{ tvHostAt=0; if(b){ b.classList.remove('arm'); b.textContent='Link a new host'; } },4000);
+  return false;
+}
 // Rule sheet sections fold away; a section with no heading joins the one before it.
 function rbFold(sec,part){ const out=[]; sec.forEach(x=>{ const b=part(['',x[1],x[2]]); if(!x[0]&&out.length) out[out.length-1].b+=b; else out.push({h:x[0]||'Notes',b:b}); }); return out.map(o=>`<details class="rbd"><summary>${esc(o.h)}</summary>${o.b}</details>`).join(''); }
 // Tick-Tock: the answer and the valid answers hide again whenever a new round comes up.

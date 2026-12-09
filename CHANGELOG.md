@@ -2,6 +2,9 @@
 
 ## 2026-12-09
 
+### TV: link a new host
+- While a phone is linked, the TV's top bar shows **Link a new host**. The first tap asks; a second tap within 4 seconds drops that phone and shows a fresh code (and QR square), so another phone can take over. The old phone stays connected to nothing; the game on it is untouched.
+
 ### Scores and rules live inside each game
 - The home screen no longer shows **Points table** or **Card scores**; only **Link a TV** stays.
   - Tick-Tock Defuser: **Points table** and **Rules & points** on its own screen.
