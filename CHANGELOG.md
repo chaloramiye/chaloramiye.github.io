@@ -35,6 +35,7 @@
   - Youth: all 20 sets. The old Youth sets are retired.
   - Couples: all 20 sets. The old Couples sets are retired; rounds saved in My sets are untouched.
   - Family: all 20 sets. The old Family sets are retired; rounds saved in My sets are untouched.
+  - Occasions: all 20 sets, Hindu festivals only (Diwali, Holi, Navratri and Dussehra, Ganpati, Rakhi, Janmashtami, Maha Shivratri, Sankranti and Lohri, Pongal, Onam, Ram Navami and Hanuman Jayanti, vrats and Shravan, Chhath, Gudi Padwa and Ugadi, Vishu and Bihu, Rath Yatra, Kumbh Mela, Tulsi Vivah and Kartik, Ganga Dussehra and Dev Deepawali, Thaipusam). The old Occasions sets, including Set 1 · Diwali special, are retired; the new Diwali set is now the default.
 - Every round was checked against all earlier rounds for repeated categories and answers.
 
 ### Janta Ka Jawab
