@@ -2,6 +2,9 @@
 
 ## 2026-12-09
 
+### Privacy note
+- A short note at the foot of the home screen: no accounts, ads or tracking; games and sets stay in the browser (or the host's Claude account); the website's TV link passes the game screen, including typed names, through free public servers under the 8-digit code, which keep the latest screen until it is replaced, so use first names only; Janta Ka Jawab points are estimates. The TV box says the same in one line.
+
 ### AI helpers (Claude version only)
 - Only when the game is opened inside Claude, signed in: the AI runs on each host's own Claude plan, so it costs the site nothing. The website at chaloramiye.github.io has no AI and shows none of this.
 - Answer matching and voice answers on the Janta Ka Jawab board were tried and removed: a manual tick on the answer is fewer taps. The board is manual again and the page no longer asks for the microphone.
