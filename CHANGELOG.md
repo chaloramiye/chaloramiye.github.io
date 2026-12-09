@@ -49,4 +49,5 @@
 - New survey library, 20 sets per group, 12 questions each (3 single, 2 double, 1 triple, a tie-breaker and a 5-question jackpot). Points are estimates, not a real survey.
   - Kids: all 20 sets. The old Kids survey sets are retired.
   - Teens: all 20 sets. The old Teens survey sets are retired.
+  - Youth: all 20 sets. The old Youth survey sets are retired.
 - Answers are labelled as estimates unless a question names a real survey source.
