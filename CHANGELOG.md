@@ -2,6 +2,11 @@
 
 ## 2026-12-10
 
+### Install, offline and new versions (website)
+- **Add to home screen:** the site can be installed like an app (its own icon, full screen).
+- **Offline:** once opened, the site opens again without internet (the TV link still needs it). It always loads the newest copy when online.
+- **New version bar:** when a newer version is published while the page is open, a bar says so with a **Reload** button. The version number is under the privacy note.
+
 ### Home: Screen games, Group games, Card games
 - Under the three main games, the home screen now has three cards instead of the six screen-game tiles and the Rule book card: **Screen games** (7), **Group games** (12) and **Card games** (8).
 - Each card opens its own list. Screen games start straight away (their rules are inside each game); group and card games open their rules, and card games keep their score sheets. **Back** returns to the same list.
