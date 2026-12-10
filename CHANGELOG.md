@@ -2,6 +2,11 @@
 
 ## 2026-12-10
 
+### Crowd survey (website)
+- In Janta Ka Jawab setup, **Crowd survey** picks a set and shows a QR code and an 8-digit code. Guests scan it and answer the set's 6 board questions and tie-breaker on their own phones (no account, no names). The host sees the count live.
+- **Stop and see the answers** groups the same answer typed differently (capitals, punctuation, a plural s); tap one answer then another to join two that mean the same. **Open as my set** puts the result in the My sets editor: points are the share of guests who gave each answer; the jackpot keeps the set's own (estimated) answers and says so. Save, and it is first in the set list.
+- Answers are kept on the host's phone until the next survey, so a reload loses nothing. Stopping removes the questions from the relay servers. Inside Claude, the survey points to the website (guests there would need Claude accounts).
+
 ### Who's here tonight
 - A box on the home screen takes the names once (one per line; a couple can share a line). They fill Think Alike, One Clue, Name Place Animal Thing and Draw and Pass setups, the Tick-Tock points table, the card score sheets for player games, and the Janta Ka Jawab player counts (split into two teams).
 - Only empty or default name lists are filled; names typed inside a game, a points table with scores, and team card games are left alone. Role Dealer, Mind Meter and Jodi Match keep their own setup (head count, team names, couples).
