@@ -2,6 +2,11 @@
 
 ## 2026-12-10
 
+### Random mix
+- **Janta Ka Jawab:** **Random mix** above the set list picks six questions from six different sets in the chosen group, keeping the single-single-single-double-double-triple ladder, plus a tie-breaker and jackpot. Questions this phone has not asked yet come first. A reload resumes the same mix.
+- **Tick-Tock:** **Random mix** at the top of the set picker deals 20 rounds from the group's sets, never the same answer twice, easy rounds first. Changing the group deals a new mix.
+- **TV fix:** sets the TV does not have (a Random mix or your own sets) now travel with the game, so the TV shows the same board. Before, your own sets could show nothing or the wrong set on the TV.
+
 ### Install, offline and new versions (website)
 - **Add to home screen:** the site can be installed like an app (its own icon, full screen).
 - **Offline:** once opened, the site opens again without internet (the TV link still needs it). It always loads the newest copy when online.

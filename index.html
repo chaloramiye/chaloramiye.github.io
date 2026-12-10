@@ -2886,7 +2886,7 @@ FH.push(...[{"name":"Occasions mix 1","tag":"Diwali, Navratri & Garba, Weddings 
 
 /* ===== Janta Ka Jawab: a survey-style team game. It has its own storage key; My sets and the bomb game are not touched. ===== */
 const FHKEY='ttd_fh_v1';
-const FH_DV=9;   // goes up whenever the sets are regrouped, so old "played" ticks are not trusted
+const FH_DV=10;   // goes up whenever the sets are regrouped, so old "played" ticks are not trusted
 const FH_NOTE='The points are estimates of how popular each answer is. No real survey was run. The host decides whether a close answer counts.';
 const FH_RULES='<ol>'+
  '<li><b>Teams (6&ndash;8 couples).</b> Easiest: Husbands vs Wives, 6 to 8 on each side. Or make two teams of 3 or 4 couples and let each couple answer together as one player. Number the players on each team 1, 2, 3 &hellip; and set that count on this screen. The host keeps the phone and reads every question aloud.</li>'+
@@ -4668,7 +4668,7 @@ $('gnTv').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='tvI
 
 // ---- the TV or laptop: show a code, then follow whatever the host's phone sends to it ----
 function tvNewCode(){ let c=''; for(let i=0;i<8;i++) c+=Math.floor(Math.random()*10); return c; }
-function tvJodiOk(s){ return !!(s&&s.v===1&&s.dv===FH_DV&&FH[s.set]&&Array.isArray(s.teams)&&s.teams.length===2&&s.teams.every(t=>t&&typeof t.n==='string'&&typeof t.s==='number')&&Array.isArray(s.rev)&&['setup','board','final','jp'].includes(s.ph)&&s.qi>=0&&s.qi<FH[s.set].rounds.length&&Array.isArray(s.jpSecs)&&(s.ph!=='jp'||(s.jp&&Array.isArray(s.jp.picks)&&s.jp.picks.length===2&&s.jp.picks.every(Array.isArray)&&Array.isArray(s.jp.shown)&&s.jp.shown.length===2&&s.jp.shown.every(Array.isArray)&&Array.isArray(s.jp.queue)))); }
+function tvJodiOk(s){ return !!(s&&s.v===1&&s.dv===FH_DV&&tvSt(s)&&Array.isArray(s.teams)&&s.teams.length===2&&s.teams.every(t=>t&&typeof t.n==='string'&&typeof t.s==='number')&&Array.isArray(s.rev)&&['setup','board','final','jp'].includes(s.ph)&&s.qi>=0&&s.qi<tvSt(s).rounds.length&&Array.isArray(s.jpSecs)&&(s.ph!=='jp'||(s.jp&&Array.isArray(s.jp.picks)&&s.jp.picks.length===2&&s.jp.picks.every(Array.isArray)&&Array.isArray(s.jp.shown)&&s.jp.shown.length===2&&s.jp.shown.every(Array.isArray)&&Array.isArray(s.jp.queue)))); }
 function tvValid(m){
   try{
     if(!m||m.v!==TVV) return false;
@@ -4736,7 +4736,7 @@ const tvQuiet=()=>{ try{ return !ac||ac.state!=='running'; }catch(e){ return tru
 function tvFlash(t,word){ const x=$('tvX'); x.textContent=t; x.classList.toggle('word',!!word); x.classList.add('on'); clearTimeout(tvFlash.t); tvFlash.t=setTimeout(()=>x.classList.remove('on'),word?1600:1100); }
 const tvName=(S,t)=>(String(S.teams[t].n||'').trim()||('Team '+'AB'[t]));
 const tvSame=(a,b)=>a.set===b.set&&a.qi===b.qi&&!!a.tie===!!b.tie&&a.ph===b.ph;
-function tvJpPts(S,p,k){ const i=S.jp.picks[p][k], A=FH[S.set].jackpot[k][1]; return (i==null||i<0||!A[i])?0:A[i][1]; }
+function tvJpPts(S,p,k){ const i=S.jp.picks[p][k], A=tvSt(S).jackpot[k][1]; return (i==null||i<0||!A[i])?0:A[i][1]; }
 function tvJpTotal(S){ let t=+S.jp.bonus||0; for(let p=0;p<2;p++) for(let k=0;k<5;k++) if(S.jp.shown[p][k]) t+=tvJpPts(S,p,k); return t; }
 // Sounds, the big X and the BOOM come from comparing each new message with the one before it.
 function tvFx(){
@@ -4815,7 +4815,7 @@ function tvLobbyHTML(S){
   return `<div class="tvlobby"><div class="tvmark">Janta Ka Jawab</div>${fin?`<div class="tvwin">${a.s===b.s?'It is a tie!':esc(tvName(S,a.s>b.s?0:1))+' win!'}</div>`:'<div class="tvsub">The host is choosing the next set.</div>'}<div class="tvscores">${tvTeamHTML(S,0,fin&&a.s>b.s)}${tvTeamHTML(S,1,fin&&b.s>a.s)}</div></div>`;
 }
 function tvBoardHTML(S,m){
-  const st=FH[S.set], c=fhCut(S.tie?{m:1,q:st.tie[0],A:st.tie[1],id:st.tie[2]}:{m:st.rounds[S.qi][0],q:st.rounds[S.qi][1],A:st.rounds[S.qi][2],id:st.rounds[S.qi][3]},st.g==='my');
+  const st=tvSt(S), c=fhCut(S.tie?{m:1,q:st.tie[0],A:st.tie[1],id:st.tie[2]}:{m:st.rounds[S.qi][0],q:st.rounds[S.qi][1],A:st.rounds[S.qi][2],id:st.rounds[S.qi][3]},st.g==='my');
   const n=c.A.length, half=Math.floor(n/2), odd=n%2===1, old=tvPrev&&tvPrev.g==='jodi'&&tvSame(tvPrev.d,S)?tvPrev.d:null;
   const bars=c.A.map((a,i)=>{
     const last=odd&&i===n-1, pos=last?`grid-column:1/-1;grid-row:${half+1}`:`grid-column:${i<half?1:2};grid-row:${(i%half)+1}`;   // 1, 2 down the left, then 3, 4 down the right, like the show
@@ -4830,7 +4830,7 @@ function tvBoardHTML(S,m){
   <div class="tvq${c.q.length>64?' long':''}">${esc(c.q)}</div><div class="tvline">${clock}<span>${esc([S.say,S.who].filter(Boolean).join(' '))}</span></div><div class="tvframe">${bars}</div>`;
 }
 function tvJpHTML(S,m){
-  const J=Object.assign({},S.jp,{p:S.jp.p===1?1:0}), st=FH[S.set], nm=esc(tvName(S,J.team===1?1:0));
+  const J=Object.assign({},S.jp,{p:S.jp.p===1?1:0}), st=tvSt(S), nm=esc(tvName(S,J.team===1?1:0));
   if(J.st==='ready') return `<div class="tvlobby"><div class="tvmark">Jackpot round</div><div class="tvwin">${nm}</div><div class="tvsub">Player ${J.p+1}, get ready. ${+S.jpSecs[J.p]||0} seconds for five questions. ${+S.jpTarget||0} points wins.</div></div>`;
   if(J.st==='run'){ const k=J.queue[0], left=Math.max(0,+m.left||0); return `<div class="tvlobby"><div class="tvsub">Jackpot round, Player ${J.p+1}</div><div class="tvbig${left<=5?' low':''}" id="tvClock" data-k="jp" data-b="${left}" data-low="5">${Math.ceil(left)}</div><div class="tvq">${st.jackpot[k]?esc(st.jackpot[k][0]):''}</div></div>`; }
   const said=(p,k)=>{ const i=J.picks[p][k], A=st.jackpot[k][1]; return i==null?'No answer':(i<0||!A[i])?'Not on the list':A[i][0]; };
@@ -5460,6 +5460,97 @@ $('cs').addEventListener('click',e=>{
   else if(a==='kctc'){ kcT.cards=[]; done(); }
 },true);
 
+/* ===== Random mix: questions drawn at random from every set in the chosen group, so regulars cannot learn the sets.
+   Janta Ka Jawab: one slot per group sits right after the built-in sets (so it is part of FH_BASE in my.js and own sets
+   keep their numbers). Each of its 6 questions comes from a different set, from the same position, so the
+   1-1-1-2-2-3 points ladder holds; questions this phone has not asked yet come first. The picks are saved, so a
+   reload resumes the same mix. Tick-Tock: "Random mix" at the top of the set picker deals 20 rounds, easy first.
+   A set the TV does not have (a mix, or one of your own) now travels with the game, so the TV shows the same board. ===== */
+const MIXKEY='cr_fhmix_v1', FHX={}, FHQ={};
+FH.forEach(s=>{ s.rounds.forEach(r=>{ FHQ[r[3]]=r; }); if(s.tie) FHQ[s.tie[2]]=s.tie; (s.jackpot||[]).forEach(j=>{ FHQ[j[2]]=j; }); });
+'ktycfom'.split('').forEach(g=>{ FHX[g]=FH.length; FH.push({name:'\u{1F3B2} Random mix',tag:'Six questions picked at random from this group’s sets',g:'mix',mix:g,rounds:[],tie:null,jackpot:[]}); });
+function fhMixFill(g,ids){
+  const st=FH[FHX[g]]; if(!st||!ids) return false;
+  const R=(ids.r||[]).map(id=>FHQ[id]).filter(Boolean);
+  if(R.length!==6) return false;
+  st.rounds=R; st.tie=FHQ[ids.t]||null; st.jackpot=(ids.j||[]).map(id=>FHQ[id]).filter(Boolean);
+  if(st.jackpot.length!==5) st.jackpot=[];
+  return true;
+}
+const rnd=A=>A[Math.floor(Math.random()*A.length)];
+function fhMixNew(g){
+  const seen=G&&Array.isArray(G.seen)?G.seen:[], fresh=A=>{ const f=A.filter(x=>!seen.includes(x.id)); return f.length?f:A; };
+  const sets=FH.map((s,i)=>i).filter(i=>{ const s=FH[i]; return !s.mix&&s.g!=='my'&&s.rounds.length>=6&&(g==='m'||s.g===g); });
+  const used=new Set(), ids={r:[],t:'',j:[]};
+  for(let k=0;k<6;k++){   // slot k takes round k of some set not used yet, so the points ladder holds
+    const pool=fresh(sets.filter(i=>!used.has(i)).map(i=>({i,id:FH[i].rounds[k][3]})));
+    if(!pool.length) return false;
+    const p=rnd(pool); used.add(p.i); ids.r.push(p.id);
+  }
+  const ties=fresh(sets.filter(i=>FH[i].tie).map(i=>({id:FH[i].tie[2]}))); if(ties.length) ids.t=rnd(ties).id;
+  const jps=fresh(sets.flatMap(i=>(FH[i].jackpot||[]).map(j=>({id:j[2]}))));
+  while(ids.j.length<5&&jps.length){ const p=jps.splice(Math.floor(Math.random()*jps.length),1)[0]; ids.j.push(p.id); }
+  if(!fhMixFill(g,ids)) return false;
+  let all={}; try{ all=JSON.parse(lsGet(MIXKEY)||'{}')||{}; }catch(e){}
+  all[g]=ids; lsSet(MIXKEY,JSON.stringify(all));
+  return true;
+}
+try{ const all=JSON.parse(lsGet(MIXKEY)||'{}')||{}; Object.keys(FHX).forEach(g=>fhMixFill(g,all[g])); }catch(e){}
+// the slots never show in the set lists or the set counts
+const agFhMix0=agFh; agFh=function(g){ return agFhMix0(g).filter(i=>!FH[i].mix); };
+// setup: one button above the set list; starting it works like starting any set (a game in progress needs a second tap)
+const fhSetupMix0=fhSetupHTML;
+fhSetupHTML=function(){
+  const h=fhSetupMix0(), k=h.indexOf('<div class="fhh">Pick a set'); if(k<0) return h; const e=h.indexOf('</div>',k)+6;
+  const grp=(AG.find(a=>a[0]===(agG||'m'))||[,'every'])[1];
+  return h.slice(0,e)+`<div class="fhrow"><button class="pri" data-a="mixgo">&#127922; Random mix${fhArm==='mixgo'?': tap again to start. The game in progress will end.':': six questions from '+esc(String(grp).toLowerCase())+' sets'}</button></div>`+h.slice(e);
+};
+$('fh').addEventListener('click',e=>{
+  if(!e.target.closest('[data-a="mixgo"]')) return; e.stopPropagation();
+  const g=agG||'m', i=FHX[g];
+  if((G.back==='board'||G.back==='jp')&&!fhConfirm('mixgo')){ fhDraw(); return; }
+  if(fhMixNew(g)) fhStart(i);
+},true);
+// the TV gets any set it does not have along with the game
+const tvJodiPackMix0=tvJodiPack;
+tvJodiPack=function(){ const p=tvJodiPackMix0(), st=FH[G.set]; if(st&&(st.mix||st.g==='my')) p.xs={name:st.name,g:st.g,rounds:st.rounds,tie:st.tie,jackpot:st.jackpot}; return p; };
+const tvAnsOk=A=>Array.isArray(A)&&A.length>0&&A.length<=12&&A.every(a=>Array.isArray(a)&&typeof a[0]==='string'&&typeof a[1]==='number');
+function tvXsOk(x){
+  return !!(x&&typeof x.name==='string'&&Array.isArray(x.rounds)&&x.rounds.length>0&&x.rounds.length<=12
+    &&x.rounds.every(r=>Array.isArray(r)&&[1,2,3].includes(r[0])&&typeof r[1]==='string'&&tvAnsOk(r[2]))
+    &&(x.tie==null||(Array.isArray(x.tie)&&typeof x.tie[0]==='string'&&tvAnsOk(x.tie[1])))
+    &&Array.isArray(x.jackpot)&&x.jackpot.every(j=>Array.isArray(j)&&typeof j[0]==='string'&&tvAnsOk(j[1])));
+}
+function tvSt(S){ return S&&S.xs&&tvXsOk(S.xs)?S.xs:FH[S.set]; }
+// Tick-Tock
+let TTMIX=null;
+function ttMixNew(){
+  const R=[], have=new Set(), D={Easy:0,Medium:1,Hard:2};
+  const all=agKeys().flatMap(k=>(SETS[k].rounds||[]));
+  for(const r of all.map(r=>[Math.random(),r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])){
+    const a=String(r[2]).toLowerCase(); if(have.has(a)) continue;   // never the same answer twice in one mix
+    have.add(a); R.push(r); if(R.length===20) break;
+  }
+  R.sort((a,b)=>(D[a[0]]??1)-(D[b[0]]??1));
+  return {name:'\u{1F3B2} Random mix',rounds:R};
+}
+const getSetMix0=getSet; getSet=function(key){ return key==='mix'?(TTMIX||(TTMIX=ttMixNew())):getSetMix0(key); };
+const chooseSetMix0=chooseSet;
+chooseSet=function(key){
+  if(key!=='mix') return chooseSetMix0(key);
+  if(running) return;
+  TTMIX=ttMixNew(); agChoose0('mix'); agCur='mix';
+};
+const buildSelMix0=buildSel;
+buildSel=function(){
+  const S=$('setSel'), cur=S.value; buildSelMix0();
+  const g=document.createElement('optgroup'); g.label='Random'; const o=document.createElement('option'); o.value='mix'; o.textContent='\u{1F3B2} Random mix (20 rounds from these sets)'; g.appendChild(o); S.insertBefore(g,S.firstChild);
+  if(cur==='mix') S.value='mix';
+};
+// changing the group while on Random mix deals a new mix from the new group's sets
+const agApplyMix0=agApply;
+agApply=function(){ if(agCur==='mix'&&!running){ buildSel(); chooseSet('mix'); agDraw(); gnRefresh(); return; } agApplyMix0(); };
+
 /* ===== My sets for every game (10 Dec 2026): write your own Tick-Tock rounds, your own Janta Ka Jawab sets and your own cards for the party games.
    Built-in content is never changed. Your own content is stored on this device and, inside Claude, in your account, like My sets already was. ===== */
 const MYFHKEY='ttd_fhmy_v1', MYNGKEY='ttd_ngmy_v1', FH_BASE=FH.length;
@@ -5767,7 +5858,7 @@ $('myFh').addEventListener('click',e=>{ if(e.target.closest('[data-ai="draft"]')
 
 /* ===== Website only (chaloramiye.github.io): install to the home screen, open offline, and say when a newer
    version is out. BUILD is stamped by build.py. Inside Claude none of this runs: the artifact has no sw.js or icons. ===== */
-const BUILD='14f35b73';   // replaced by build.py with a hash of the page
+const BUILD='4bbef524';   // replaced by build.py with a hash of the page
 const ON_SITE=/\.github\.io$/.test(location.hostname);
 function verShow(){
   if($('verBar')) return;
