@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10
+
+### Home: Screen games, Group games, Card games
+- Under the three main games, the home screen now has three cards instead of the six screen-game tiles and the Rule book card: **Screen games** (7), **Group games** (12) and **Card games** (8).
+- Each card opens its own list. Screen games start straight away (their rules are inside each game); group and card games open their rules, and card games keep their score sheets. **Back** returns to the same list.
+
 ## 2026-12-09
 
 ### Privacy note
