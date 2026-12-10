@@ -961,6 +961,15 @@ main>.btns>#btn,main>.btns>#crack,main>.btns>#next{font-size:16px;letter-spacing
 #verBar span{flex:1}
 #verBar button{flex:none;padding:10px 16px;border:0;border-radius:10px;background:#1f6f5c;color:#fff;font:inherit;font-weight:800}
 #home #gnVer{display:block;margin-top:6px;opacity:.75}
+/* Who's here tonight */
+#home .gnroster{margin:0 0 22px;padding:12px 16px;border:1px solid rgba(217,180,91,.45);border-radius:14px;background:rgba(0,0,0,.18);color:var(--ivory)}
+#home .gnroster summary{cursor:pointer;font-size:17px;line-height:1.4}
+#home .gnroster summary span{opacity:.75;font-size:14px;margin-left:6px}
+#home .gnroster p{margin:10px 0 8px;font-size:14px;opacity:.8}
+#home .gnroster textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:16px}
+#home .gnrosterrow{display:flex;align-items:center;gap:12px;margin-top:8px}
+#home .gnrosterrow button{padding:10px 16px;border:0;border-radius:10px;background:#d9b45b;color:#1d1a16;font:inherit;font-weight:800}
+#home .gnrosterrow span{font-size:14px;opacity:.85}
 /* Kachuful setup card, calling order, call chips and hand checker */
 .kcset,.kctrick{border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px;margin:0 0 12px;background:rgba(0,0,0,.18)}
 .kcset h3,.kctrick h3{margin:0 0 6px;font-size:18px}
@@ -1085,6 +1094,7 @@ main>.btns>#btn,main>.btns>#crack,main>.btns>#next{font-size:16px;letter-spacing
   <div class="gnhead"><div><h1 class="gnmark">Chalo<span>Ramiye</span></h1><p class="gnsub">Game night, dealt. Pick a card to play.</p></div><button class="gnlink gntvtop" data-go="tv">Use this screen as the TV</button><span class="gncloud" id="gnCloud"></span></div>
   <div class="ag" id="agRow"><p class="aglbl" id="agLbl">Who is playing?</p><div class="agset" role="radiogroup" aria-labelledby="agLbl"><button role="radio" aria-checked="false" data-ag="k">Kids</button><button role="radio" aria-checked="false" data-ag="t">Teens</button><button role="radio" aria-checked="false" data-ag="y">Youth</button><button role="radio" aria-checked="false" data-ag="c">Couples</button><button role="radio" aria-checked="false" data-ag="f">Family</button><button role="radio" aria-checked="false" data-ag="o">Occasions</button><button role="radio" aria-checked="true" data-ag="m">Mixed</button></div><p class="agnote" id="agNote" aria-live="polite"></p></div>
   <div class="tbl">
+   <details class="gnroster" id="gnRoster"><summary><b>Who&rsquo;s here tonight?</b> <span id="gnRosterN"></span></summary><p>One name per line (a couple can share a line). Games that ask for players fill these in; names you type inside a game stay.</p><textarea id="gnRosterTx" rows="6" maxlength="700" aria-label="Names, one per line"></textarea><div class="gnrosterrow"><button type="button" id="gnRosterSave">Save names</button><span id="gnRosterMsg" role="status"></span></div></details>
    <div class="hand" role="group" aria-label="Main games"><button class="pc pc1" data-go="bomb"><span class="ix" aria-hidden="true">T</span><span class="ix r" aria-hidden="true">T</span><span class="pa"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="7"/><path d="M14 8l3-3M17 5l1.5-1.5M19 6h2M18 3V1"/></svg></span><b class="nm">Tick-Tock Defuser</b><span class="ds">Pass the bomb. Name one before it blows.</span><span class="mt" id="gnBombMeta">78 sets</span></button><button class="pc pc2" data-go="jodi"><span class="ix" aria-hidden="true">J</span><span class="ix r" aria-hidden="true">J</span><span class="pa"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M8 4v16"/></svg></span><b class="nm">Janta Ka Jawab</b><span class="ds">Guess what the crowd said. Steal the points.</span><span class="mt" id="gnJodiMeta">40 sets</span></button><button class="pc pc3" data-ng="roles"><span class="ix" aria-hidden="true">R</span><span class="ix r" aria-hidden="true">R</span><span class="pa"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 7h4M8 11h4"/><path d="M16 6l4 1-3 13-5-1"/></svg></span><b class="nm">Role Dealer</b><span class="ds">Fair secret roles for Mafia, Two Rooms, The Spy and Wink Murder.</span><span class="mt">4 games</span></button></div>
    <h2 class="tblh">More games</h2>
    <div class="deck kinds"><button class="mc kind red" data-go="screen"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1.5"/></svg><b class="nm">Screen games</b><span class="ds">The phone deals, keeps score and runs the timer.</span><span class="mt" id="gnScMeta"></span></button><button class="mc kind black" data-go="group"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2-5 5-5s5 2 5 5M11 20c0-3 2-5 5-5s5 2 5 5"/></svg><b class="nm">Group games</b><span class="ds">Rules and timers for games you play together.</span><span class="mt" id="gnGrMeta"></span></button><button class="mc kind red" data-go="cards"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="10" height="15" rx="2" transform="rotate(-8 9 12)"/><rect x="10" y="4" width="10" height="15" rx="2" transform="rotate(8 15 11)"/></svg><b class="nm">Card games</b><span class="ds">Rules and a score sheet for each game.</span><span class="mt" id="gnCaMeta"></span></button></div>
@@ -5551,6 +5561,51 @@ buildSel=function(){
 const agApplyMix0=agApply;
 agApply=function(){ if(agCur==='mix'&&!running){ buildSel(); chooseSet('mix'); agDraw(); gnRefresh(); return; } agApplyMix0(); };
 
+/* ===== Who's here tonight: names typed once on the home screen fill every game that asks for players.
+   Only blank or default name lists are filled, so nothing the host has typed in a game is ever replaced. ===== */
+const RKEY='cr_roster_v1';
+let ROSTER=[];
+try{ const x=JSON.parse(lsGet(RKEY)||'[]'); if(Array.isArray(x)) ROSTER=x.filter(s=>typeof s==='string'&&s.trim()).map(s=>s.trim().slice(0,18)).slice(0,30); }catch(e){}
+const RNG={alike:[3,12],clue:[3,12],npat:[2,12],draw:[4,12]};   // screen games that take player names: [min, max]
+const rosterFit=(min,max)=>{ const p=ROSTER.slice(0,max); while(p.length<min) p.push(''); return p; };
+function rosterNg(k){
+  const S=NGS[k], m=RNG[k];
+  if(ROSTER.length&&m&&S&&S.ph==='setup'&&Array.isArray(S.p)&&S.p.every(x=>!String(x).trim())) S.p=rosterFit(m[0],m[1]);
+}
+function rosterSc(){
+  if(!ROSTER.length||!SC||ROSTER.length<2) return;
+  const fresh=SC.rows.every((r,i)=>!Object.keys(r.p).length&&(!r.n.trim()||/^(Couple|Player) \d+$/.test(r.n.trim())));
+  if(fresh){ SC.rows=ROSTER.slice(0,12).map(n=>({n,p:{}})); scSave(); }
+}
+function rosterCs(){
+  const d=CG[csG]; if(!ROSTER.length||!CS||!d||d.team) return;
+  const fresh=CS.cur===0&&CS.p.every((n,i)=>n==='Player '+(i+1))&&JSON.stringify(CS.r)===JSON.stringify([d.newR()]);
+  if(fresh&&ROSTER.length>=d.min){ const o=CS.o; CS=csNew(ROSTER.slice(0,d.max)); CS.o=o; }
+}
+function rosterFh(){ if(ROSTER.length&&G&&G.ph==='setup'){ G.np=[Math.ceil(ROSTER.length/2),Math.floor(ROSTER.length/2)||1]; fhSave(); } }
+function rosterApply(){
+  Object.keys(RNG).forEach(k=>{ if(NGS[k]) rosterNg(k); });
+  ngSave();
+  rosterSc(); rosterFh();
+  if($('sc').classList.contains('on')) scDraw();
+  if($('fh').classList.contains('on')) fhDraw();
+}
+// games that open later pick the names up then
+const ngOpenR0=ngOpen; ngOpen=function(k){ if(RNG[k]){ if(!NGS[k]) NGS[k]=NGG[k].init(); rosterNg(k); } return ngOpenR0(k); };
+const csLoadR0=csLoad; csLoad=function(){ csLoadR0(); rosterCs(); };
+const scOpenR0=scOpen; scOpen=function(){ if(!running) rosterSc(); return scOpenR0(); };
+// home screen box
+function rosterDraw(){
+  const n=ROSTER.length, s=$('gnRosterN'); if(s) s.textContent=n?n+' '+(n===1?'name':'names')+': '+ROSTER.slice(0,4).join(', ')+(n>4?'…':''):'Type names once; every game fills them in';
+}
+$('gnRoster').addEventListener('toggle',()=>{ if($('gnRoster').open) $('gnRosterTx').value=ROSTER.join('\n'); });
+$('gnRosterSave').addEventListener('click',()=>{
+  ROSTER=$('gnRosterTx').value.split('\n').map(s=>s.trim().slice(0,18)).filter(Boolean).slice(0,30);
+  lsSet(RKEY,JSON.stringify(ROSTER)); rosterApply(); rosterDraw();
+  $('gnRosterMsg').textContent=ROSTER.length?'Saved. Games that have no names yet will use these.':'Cleared.';
+});
+rosterDraw();
+
 /* ===== My sets for every game (10 Dec 2026): write your own Tick-Tock rounds, your own Janta Ka Jawab sets and your own cards for the party games.
    Built-in content is never changed. Your own content is stored on this device and, inside Claude, in your account, like My sets already was. ===== */
 const MYFHKEY='ttd_fhmy_v1', MYNGKEY='ttd_ngmy_v1', FH_BASE=FH.length;
@@ -5858,7 +5913,7 @@ $('myFh').addEventListener('click',e=>{ if(e.target.closest('[data-ai="draft"]')
 
 /* ===== Website only (chaloramiye.github.io): install to the home screen, open offline, and say when a newer
    version is out. BUILD is stamped by build.py. Inside Claude none of this runs: the artifact has no sw.js or icons. ===== */
-const BUILD='4bbef524';   // replaced by build.py with a hash of the page
+const BUILD='02687c51';   // replaced by build.py with a hash of the page
 const ON_SITE=/\.github\.io$/.test(location.hostname);
 function verShow(){
   if($('verBar')) return;

@@ -2,6 +2,10 @@
 
 ## 2026-12-10
 
+### Who's here tonight
+- A box on the home screen takes the names once (one per line; a couple can share a line). They fill Think Alike, One Clue, Name Place Animal Thing and Draw and Pass setups, the Tick-Tock points table, the card score sheets for player games, and the Janta Ka Jawab player counts (split into two teams).
+- Only empty or default name lists are filled; names typed inside a game, a points table with scores, and team card games are left alone. Role Dealer, Mind Meter and Jodi Match keep their own setup (head count, team names, couples).
+
 ### Random mix
 - **Janta Ka Jawab:** **Random mix** above the set list picks six questions from six different sets in the chosen group, keeping the single-single-single-double-double-triple ladder, plus a tie-breaker and jackpot. Questions this phone has not asked yet come first. A reload resumes the same mix.
 - **Tick-Tock:** **Random mix** at the top of the set picker deals 20 rounds from the group's sets, never the same answer twice, easy rounds first. Changing the group deals a new mix.
